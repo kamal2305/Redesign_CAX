@@ -1,0 +1,7 @@
+{
+  "name": "CreateX Architects",
+  "description": "A high-end, professional architectural firm website featuring project showcases, service details, and an AI-powered design assistant.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

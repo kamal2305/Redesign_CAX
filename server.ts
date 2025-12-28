@@ -1,0 +1,256 @@
+import 'dotenv/config';
+import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { ProjectModel } from './models/Project';
+import { ServiceModel } from './models/Service';
+import { TeamMemberModel } from './models/TeamMember';
+import { ContactModel } from './models/Contact';
+import { PROJECTS, SERVICES, TEAM } from './constants';
+import { getArchitecturalAdvice } from './services/geminiService';
+import { sendContactNotification, sendAutoReply } from './services/emailService';
+import { contactValidationRules, validate } from './middleware/validation';
+import { errorHandler, asyncHandler, CustomError } from './middleware/errorHandler';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+const isProduction = process.env.NODE_ENV === 'production';
+
+// Fix: Cast middleware to any to resolve type mismatch between Express and connect-based middleware (cors, express.json)
+app.use(cors() as any);
+app.use(express.json() as any);
+
+// MongoDB Connection
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/createx_architects';
+mongoose.connect(MONGODB_URI)
+  .then(async () => {
+    console.log('Connected to MongoDB');
+    await seedDatabase();
+  })
+  .catch(err => console.error('MongoDB connection error:', err));
+
+// Seeding logic for initial run
+async function seedDatabase() {
+  const projectCount = await ProjectModel.countDocuments();
+  if (projectCount === 0) {
+    await ProjectModel.insertMany(PROJECTS);
+    await ServiceModel.insertMany(SERVICES);
+    await TeamMemberModel.insertMany(TEAM);
+    console.log('Database seeded with initial data');
+  }
+}
+
+// Helper function to transform MongoDB _id to id
+const transformId = (doc: any) => {
+  if (!doc) return doc;
+  const obj = doc.toObject ? doc.toObject() : doc;
+  if (obj._id) {
+    obj.id = obj._id.toString();
+    delete obj._id;
+  }
+  return obj;
+};
+
+// API Routes
+app.get('/api/projects', async (req, res) => {
+  try {
+    const projects = await ProjectModel.find();
+    res.json(projects.map(transformId));
+  } catch (error) {
+    console.error('Error fetching projects:', error);
+    res.status(500).json({ error: 'Failed to fetch projects' });
+  }
+});
+
+app.get('/api/services', async (req, res) => {
+  try {
+    const services = await ServiceModel.find();
+    res.json(services.map(transformId));
+  } catch (error) {
+    console.error('Error fetching services:', error);
+    res.status(500).json({ error: 'Failed to fetch services' });
+  }
+});
+
+app.get('/api/team', async (req, res) => {
+  try {
+    const team = await TeamMemberModel.find();
+    res.json(team.map(transformId));
+  } catch (error) {
+    console.error('Error fetching team:', error);
+    res.status(500).json({ error: 'Failed to fetch team' });
+  }
+});
+
+// Contact API Routes
+
+/**
+ * POST /api/contact - Submit a contact form
+ * Validates input, saves to database, and sends email notifications
+ */
+app.post(
+  '/api/contact',
+  asyncHandler(async (req, res) => {
+    const { firstName, lastName, email, inquiryType, message } = req.body;
+
+    // Basic validation
+    if (!firstName || !lastName || !email || !message) {
+      res.status(400).json({
+        success: false,
+        error: 'Please fill in all required fields (First Name, Last Name, Email, Message)',
+      });
+      return;
+    }
+
+    // Save contact submission to database
+    const contact = new ContactModel({
+      firstName,
+      lastName,
+      email,
+      inquiryType: inquiryType || 'General Inquiry',
+      message,
+      status: 'new',
+    });
+
+    await contact.save();
+
+    // Send email notifications (non-blocking)
+    // Send notification to admin
+    sendContactNotification({ firstName, lastName, email, inquiryType: inquiryType || 'General Inquiry', message })
+      .catch(err => console.error('Failed to send admin notification:', err));
+
+    // Send auto-reply to user
+    sendAutoReply({ firstName, lastName, email, inquiryType: inquiryType || 'General Inquiry', message })
+      .catch(err => console.error('Failed to send auto-reply:', err));
+
+    res.status(201).json({
+      success: true,
+      message: 'Thank you for your inquiry. We will get back to you soon!',
+      data: {
+        id: contact._id.toString(),
+        submittedAt: contact.submittedAt,
+      },
+    });
+  })
+);
+
+/**
+ * GET /api/contact - Get all contact submissions (Admin endpoint)
+ * Optional: Add authentication middleware in production
+ */
+app.get(
+  '/api/contact',
+  asyncHandler(async (req, res) => {
+    const { status, page = 1, limit = 20, sort = '-submittedAt' } = req.query;
+
+    // Build query
+    const query: any = {};
+    if (status && typeof status === 'string') {
+      query.status = status;
+    }
+
+    // Pagination
+    const pageNum = parseInt(page as string, 10);
+    const limitNum = parseInt(limit as string, 10);
+    const skip = (pageNum - 1) * limitNum;
+
+    // Sorting
+    const sortField = sort.toString().startsWith('-') 
+      ? sort.toString().substring(1) 
+      : sort.toString();
+    const sortOrder = sort.toString().startsWith('-') ? -1 : 1;
+
+    // Execute query
+    const contacts = await ContactModel.find(query)
+      .sort({ [sortField]: sortOrder })
+      .skip(skip)
+      .limit(limitNum)
+      .select('-__v')
+      .lean();
+
+    const total = await ContactModel.countDocuments(query);
+
+    res.json({
+      success: true,
+      data: contacts.map(transformId),
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        total,
+        pages: Math.ceil(total / limitNum),
+      },
+    });
+  })
+);
+
+/**
+ * GET /api/contact/:id - Get a specific contact submission (Admin endpoint)
+ */
+app.get(
+  '/api/contact/:id',
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw new CustomError('Invalid contact ID', 400);
+    }
+
+    const contact = await ContactModel.findById(id).select('-__v').lean();
+
+    if (!contact) {
+      throw new CustomError('Contact not found', 404);
+    }
+
+    res.json({
+      success: true,
+      data: transformId(contact),
+    });
+  })
+);
+
+// AI Design Assistant endpoint
+app.post(
+  '/api/ai-assistant',
+  asyncHandler(async (req, res) => {
+    const { message } = req.body;
+    
+    if (!message || typeof message !== 'string' || message.trim().length === 0) {
+      throw new CustomError('Message is required', 400);
+    }
+
+    const response = await getArchitecturalAdvice(message);
+    res.json({ response });
+  })
+);
+
+// Global error handler (must be after all routes)
+app.use(errorHandler);
+
+// Serve static files from the React app in production
+if (isProduction) {
+  const distPath = path.join(__dirname, 'dist');
+  app.use(express.static(distPath));
+  
+  // The "catchall" handler: for any request that doesn't match an API route, send back React's index.html file.
+  app.get('*', (req, res) => {
+    // Don't serve index.html for API routes
+    if (req.path.startsWith('/api')) {
+      return res.status(404).json({ error: 'API route not found' });
+    }
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
+}
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  if (isProduction) {
+    console.log(`Serving production build from ${path.join(__dirname, 'dist')}`);
+  } else {
+    console.log('Running in development mode');
+  }
+});

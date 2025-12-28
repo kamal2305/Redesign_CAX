@@ -1,0 +1,218 @@
+
+import React, { useState } from 'react';
+
+const Contact: React.FC = () => {
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    inquiryType: 'General Inquiry',
+    message: ''
+  });
+  const [loading, setLoading] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setSubmitStatus({ type: null, message: '' });
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setSubmitStatus({ type: 'success', message: data.message || 'Thank you for your inquiry!' });
+        setFormData({ firstName: '', lastName: '', email: '', inquiryType: 'General Inquiry', message: '' });
+      } else {
+        setSubmitStatus({ type: 'error', message: data.error || 'Failed to send inquiry. Please try again.' });
+      }
+    } catch (error) {
+      setSubmitStatus({ type: 'error', message: 'Network error. Please check your connection and try again.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="pt-24 min-h-screen relative">
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <img 
+          alt="Abstract Architecture" 
+          className="w-full h-full object-cover opacity-10 dark:opacity-5" 
+          src="https://picsum.photos/seed/contact/1920/1080" 
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-background-light/95 via-background-light/80 to-background-light/95 dark:from-background-dark/95 dark:via-background-dark/80 dark:to-background-dark/95"></div>
+      </div>
+
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 mt-12 py-20">
+        <div className="mb-24 text-center md:text-left">
+          <h1 className="font-display text-5xl md:text-8xl text-background-dark dark:text-white font-medium mb-6">
+            Let's Start <br/> <span className="text-primary italic">Creating</span>.
+          </h1>
+          <p className="font-serif text-2xl text-gray-600 dark:text-gray-400 max-w-2xl italic">
+            Ready to bring your vision to life? Contact our team for consultations or project inquiries.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-start">
+          {/* Info Side */}
+          <div className="lg:col-span-5 space-y-12">
+            <div className="space-y-10">
+              <div className="flex group">
+                <div className="flex-shrink-0 mr-8 w-16 h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
+                  <span className="material-icons text-3xl">location_on</span>
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">Our Studio</h3>
+                  <p className="font-display text-2xl text-gray-800 dark:text-gray-200">
+                    MGR University Rd, VGP Amudha Nagar,<br/>Maduravoyal, Chennai, Tamil Nadu 600095, India
+                  </p>
+                </div>
+              </div>
+              <div className="flex group">
+                <div className="flex-shrink-0 mr-8 w-16 h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
+                  <span className="material-icons text-3xl">email</span>
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">Email Us</h3>
+                  <a className="font-display text-2xl text-gray-800 dark:text-gray-200 hover:text-primary transition-colors" href="mailto:createXarcHitects@gmail.com">
+                    createXarcHitects@gmail.com
+                  </a>
+                </div>
+              </div>
+              <div className="flex group">
+                <div className="flex-shrink-0 mr-8 w-16 h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
+                  <span className="material-icons text-3xl">call</span>
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">Call Us</h3>
+                  <p className="font-display text-xl text-gray-800 dark:text-gray-200">
+                    +91 7358362016<br/>
+                    +91 9344585784<br/>
+                    +91 9444334439
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Map Placeholder */}
+            <div className="w-full h-80 rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10 relative grayscale hover:grayscale-0 transition-all duration-1000">
+              <iframe 
+                className="w-full h-full border-0"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d243.5!2d80.1789869!3d13.0683211!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52610078797a0d%3A0x4ce34559253ac7e4!2sCreateX%20architects!5e0!3m2!1sen!2sin!4v1703412345678!5m2!1sen!2sin"
+                allowFullScreen={true} 
+                loading="lazy"
+                title="Map"
+              ></iframe>
+            </div>
+          </div>
+
+          {/* Form Side */}
+          <div className="lg:col-span-7">
+            <div className="bg-white dark:bg-surface-dark border border-gray-100 dark:border-white/5 p-12 md:p-16 rounded-3xl shadow-2xl">
+              {submitStatus.type && (
+                <div className={`mb-6 p-4 rounded-lg ${
+                  submitStatus.type === 'success' 
+                    ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 border border-green-200 dark:border-green-800' 
+                    : 'bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300 border border-red-200 dark:border-red-800'
+                }`}>
+                  {submitStatus.message}
+                </div>
+              )}
+              <form className="space-y-10" onSubmit={handleSubmit}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                  <div className="relative group">
+                    <input 
+                      type="text" 
+                      id="fname"
+                      name="firstName"
+                      autoComplete="given-name"
+                      value={formData.firstName}
+                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                      required
+                      className="peer w-full bg-transparent border-0 border-b-2 border-gray-200 dark:border-gray-700 focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white" 
+                      placeholder=" " 
+                    />
+                    <label htmlFor="fname" className="absolute left-3 -top-2 text-xs text-primary uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs">First Name</label>
+                  </div>
+                  <div className="relative group">
+                    <input 
+                      type="text" 
+                      id="lname"
+                      name="lastName"
+                      autoComplete="family-name"
+                      value={formData.lastName}
+                      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                      required
+                      className="peer w-full bg-transparent border-0 border-b-2 border-gray-200 dark:border-gray-700 focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white" 
+                      placeholder=" " 
+                    />
+                    <label htmlFor="lname" className="absolute left-3 -top-2 text-xs text-primary uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs">Last Name</label>
+                  </div>
+                </div>
+                <div className="relative group">
+                  <input 
+                    type="email" 
+                    id="email"
+                    name="email"
+                    autoComplete="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    required
+                    className="peer w-full bg-transparent border-0 border-b-2 border-gray-200 dark:border-gray-700 focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white" 
+                    placeholder=" " 
+                  />
+                  <label htmlFor="email" className="absolute left-3 -top-2 text-xs text-primary uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs">Email Address</label>
+                </div>
+                <div className="relative group">
+                  <select 
+                    id="inquiryType"
+                    name="inquiryType"
+                    value={formData.inquiryType}
+                    onChange={(e) => setFormData({ ...formData, inquiryType: e.target.value })}
+                    className="w-full bg-transparent border-0 border-b-2 border-gray-200 dark:border-gray-700 focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 text-lg text-gray-500 dark:text-gray-300"
+                  >
+                    <option>General Inquiry</option>
+                    <option>Project Consultation</option>
+                    <option>Career Opportunity</option>
+                  </select>
+                </div>
+                <div className="relative group">
+                  <textarea 
+                    id="msg"
+                    name="message"
+                    autoComplete="off"
+                    rows={4} 
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    required
+                    className="peer w-full bg-transparent border-0 border-b-2 border-gray-200 dark:border-gray-700 focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg resize-none text-gray-800 dark:text-white" 
+                    placeholder=" "
+                  ></textarea>
+                  <label htmlFor="msg" className="absolute left-3 -top-2 text-xs text-primary uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs">Your Message</label>
+                </div>
+                <button 
+                  type="submit" 
+                  disabled={loading}
+                  className="w-full py-5 bg-background-dark dark:bg-primary text-white dark:text-background-dark font-bold uppercase tracking-widest text-sm hover:bg-gray-800 dark:hover:bg-white transition-all shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {loading ? 'Sending...' : 'Send Inquiry'}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Contact;
