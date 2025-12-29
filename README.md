@@ -1,6 +1,6 @@
-<div align="center">
+<!-- <div align="center">
 <img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+</div> -->
 
 # CreateX Architects - Architecture Firm Website
 
@@ -77,24 +77,33 @@ createx-architects/
 ├── pages/              # Page components
 ├── models/             # MongoDB models (Project, Service, TeamMember, Contact)
 ├── services/           # API services (emailService, geminiService)
-├── middleware/         # Express middleware (validation, errorHandler)
+├── middleware/         # Express middleware (validation, errorHandler, rateLimit)
 ├── server.ts           # Express backend server
+├── types.ts            # TypeScript type definitions
+├── constants.tsx       # Seed data for projects, services, team
 ├── dist/               # Production build output
 └── package.json        # Dependencies and scripts
 ```
 
 ## ✨ Features
 
+### Core Features (Per PRD v1.0)
+- ✅ **Dark/Light Theme Toggle** - System preference detection with localStorage persistence
+- ✅ **Project Gallery** - Filterable showcase with category-based navigation (12+ projects)
+- ✅ **Project Detail Pages** - Full specifications, image gallery with lightbox
+- ✅ **Services Page** - Comprehensive showcase with icons and CTAs
+- ✅ **Team Profiles** - 8 team members with bios, specializations, social links
+- ✅ **Contact Form** - Multi-field form with validation and email notifications
+- ✅ **AI Design Assistant** - Gemini-powered chatbot with session persistence
+
+### Technical Features
 - ✅ Responsive design (mobile, tablet, desktop)
-- ✅ Dark/Light theme toggle
-- ✅ Project gallery with filtering
-- ✅ Services showcase
-- ✅ Team member profiles
-- ✅ Contact form with validation and email notifications
-- ✅ AI-powered design assistant
-- ✅ MongoDB database integration
-- ✅ RESTful API endpoints
+- ✅ MongoDB database integration with auto-seeding
+- ✅ RESTful API with filtering and pagination
+- ✅ Rate limiting on API endpoints
 - ✅ Production-ready error handling
+- ✅ Email notifications (Nodemailer)
+- ✅ WCAG accessibility considerations
 
 ## 📚 Documentation
 
@@ -104,13 +113,22 @@ createx-architects/
 
 ## 🔧 API Endpoints
 
-### Public Endpoints
+### Projects API
+- `GET /api/projects` - Get all projects (with optional filters)
+  - Query params: `category`, `featured`, `limit`, `page`
+- `GET /api/projects/:id` - Get single project by ID
 
-- `GET /api/projects` - Get all projects
+### Services & Team API
 - `GET /api/services` - Get all services
 - `GET /api/team` - Get all team members
-- `POST /api/contact` - Submit contact form (with validation, database persistence, and email notifications)
-- `POST /api/ai-assistant` - Get AI design advice
+
+### Contact API
+- `POST /api/contact` - Submit contact form (rate limited: 5/hour)
+- `GET /api/contact` - Get all submissions (admin)
+- `GET /api/contact/:id` - Get specific submission (admin)
+
+### AI Chat API
+- `POST /api/ai-assistant` - Send message to AI (rate limited: 10/min)
 
 ### Contact API Details
 

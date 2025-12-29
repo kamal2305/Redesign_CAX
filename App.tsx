@@ -16,6 +16,7 @@ import About from './pages/About';
 import Services from './pages/Services';
 import Gallery from './pages/Gallery';
 import Contact from './pages/Contact';
+import ProjectDetail from './pages/ProjectDetail';
 
 // Scroll to top on route change. useLocation must be used within a Router context.
 const ScrollToTop: React.FC = () => {
@@ -40,6 +41,7 @@ const App: React.FC = () => {
                 <Route path="/about" element={<About />} />
                 <Route path="/services" element={<Services />} />
                 <Route path="/gallery" element={<Gallery />} />
+                <Route path="/project/:id" element={<ProjectDetail />} />
                 <Route path="/contact" element={<Contact />} />
               </Routes>
             </ErrorBoundary>

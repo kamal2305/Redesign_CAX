@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
+import helmet from 'helmet';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { ProjectModel } from './models/Project';
@@ -13,6 +14,7 @@ import { getArchitecturalAdvice } from './services/geminiService';
 import { sendContactNotification, sendAutoReply } from './services/emailService';
 import { contactValidationRules, validate } from './middleware/validation';
 import { errorHandler, asyncHandler, CustomError } from './middleware/errorHandler';
+import { generalLimiter, aiLimiter, contactLimiter } from './middleware/rateLimit';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,9 +23,18 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const isProduction = process.env.NODE_ENV === 'production';
 
+// Security middleware (per PRD Section 5.2)
+app.use(helmet({
+  contentSecurityPolicy: isProduction ? undefined : false, // Disable CSP in dev for hot reload
+  crossOriginEmbedderPolicy: false, // Allow embedding external images
+}) as any);
+
 // Fix: Cast middleware to any to resolve type mismatch between Express and connect-based middleware (cors, express.json)
 app.use(cors() as any);
 app.use(express.json() as any);
+
+// Apply general rate limiting to all routes
+app.use(generalLimiter as any);
 
 // MongoDB Connection
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/createx_architects';
@@ -57,13 +68,67 @@ const transformId = (doc: any) => {
 };
 
 // API Routes
+
+// Projects API with filtering, pagination support
 app.get('/api/projects', async (req, res) => {
   try {
-    const projects = await ProjectModel.find();
+    const { category, featured, limit, page = 1 } = req.query;
+    
+    // Build query
+    const query: any = {};
+    if (category && category !== 'All') {
+      query.category = category;
+    }
+    if (featured === 'true') {
+      query.featured = true;
+    }
+
+    // Pagination
+    const pageNum = parseInt(page as string, 10) || 1;
+    const limitNum = limit ? parseInt(limit as string, 10) : 0;
+    const skip = limitNum ? (pageNum - 1) * limitNum : 0;
+
+    // Execute query
+    let projectsQuery = ProjectModel.find(query).sort({ featured: -1, createdAt: -1 });
+    
+    if (limitNum > 0) {
+      projectsQuery = projectsQuery.skip(skip).limit(limitNum);
+    }
+
+    const projects = await projectsQuery;
     res.json(projects.map(transformId));
   } catch (error) {
     console.error('Error fetching projects:', error);
     res.status(500).json({ error: 'Failed to fetch projects' });
+  }
+});
+
+// Get single project by ID
+app.get('/api/projects/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    // Try to find by MongoDB ObjectId or by custom id field
+    let project = null;
+    
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      project = await ProjectModel.findById(id);
+    }
+    
+    // If not found by ObjectId, try to find by custom id field
+    if (!project) {
+      project = await ProjectModel.findOne({ id: id });
+    }
+    
+    if (!project) {
+      res.status(404).json({ error: 'Project not found' });
+      return;
+    }
+    
+    res.json(transformId(project));
+  } catch (error) {
+    console.error('Error fetching project:', error);
+    res.status(500).json({ error: 'Failed to fetch project' });
   }
 });
 
@@ -95,6 +160,7 @@ app.get('/api/team', async (req, res) => {
  */
 app.post(
   '/api/contact',
+  contactLimiter as any,
   asyncHandler(async (req, res) => {
     const { firstName, lastName, email, inquiryType, message } = req.body;
 
@@ -213,9 +279,10 @@ app.get(
   })
 );
 
-// AI Design Assistant endpoint
+// AI Design Assistant endpoint with rate limiting
 app.post(
   '/api/ai-assistant',
+  aiLimiter as any,
   asyncHandler(async (req, res) => {
     const { message } = req.body;
     
