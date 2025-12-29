@@ -94,9 +94,11 @@ export const aiLimiter = rateLimit({
 });
 
 // Contact form rate limiter
+// More lenient in development, stricter in production
+const isProduction = process.env.NODE_ENV === 'production';
 export const contactLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 1 hour
-  maxRequests: 5,           // 5 submissions per hour
+  windowMs: isProduction ? 60 * 60 * 1000 : 60 * 1000, // 1 hour in prod, 1 minute in dev
+  maxRequests: isProduction ? 5 : 100,                  // 5/hour in prod, 100/minute in dev
   message: 'Too many contact form submissions. Please try again later.'
 });
 

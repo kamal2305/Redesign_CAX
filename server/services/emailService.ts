@@ -8,6 +8,18 @@ interface ContactFormData {
   message: string;
 }
 
+/**
+ * Escape HTML special characters to prevent XSS
+ */
+const escapeHtml = (unsafe: string): string => {
+  return unsafe
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};
+
 // Create reusable transporter
 const createTransporter = () => {
   const emailService = process.env.EMAIL_SERVICE || 'gmail';
@@ -81,19 +93,19 @@ export const sendContactNotification = async (contactData: ContactFormData): Pro
             <div class="content">
               <div class="field">
                 <div class="label">Name:</div>
-                <div class="value">${contactData.firstName} ${contactData.lastName}</div>
+                <div class="value">${escapeHtml(contactData.firstName)} ${escapeHtml(contactData.lastName)}</div>
               </div>
               <div class="field">
                 <div class="label">Email:</div>
-                <div class="value">${contactData.email}</div>
+                <div class="value">${escapeHtml(contactData.email)}</div>
               </div>
               <div class="field">
                 <div class="label">Inquiry Type:</div>
-                <div class="value">${contactData.inquiryType}</div>
+                <div class="value">${escapeHtml(contactData.inquiryType)}</div>
               </div>
               <div class="field">
                 <div class="label">Message:</div>
-                <div class="message-box">${contactData.message}</div>
+                <div class="message-box">${escapeHtml(contactData.message)}</div>
               </div>
             </div>
             <div class="footer">
@@ -159,8 +171,8 @@ export const sendAutoReply = async (contactData: ContactFormData): Promise<boole
               <h1>Thank You for Contacting Us</h1>
             </div>
             <div class="content">
-              <p>Dear ${contactData.firstName} ${contactData.lastName},</p>
-              <p>Thank you for reaching out to CreateX Architects. We have received your ${contactData.inquiryType.toLowerCase()} and will get back to you as soon as possible.</p>
+              <p>Dear ${escapeHtml(contactData.firstName)} ${escapeHtml(contactData.lastName)},</p>
+              <p>Thank you for reaching out to CreateX Architects. We have received your ${escapeHtml(contactData.inquiryType.toLowerCase())} and will get back to you as soon as possible.</p>
               <p>Our team typically responds within 24-48 hours during business days.</p>
               <p>Best regards,<br/>The CreateX Architects Team</p>
             </div>

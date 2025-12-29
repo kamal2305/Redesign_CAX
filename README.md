@@ -147,42 +147,55 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ```
 createx-architects/
 │
-├── 📁 components/           # Reusable React components
-│   ├── DesignAssistant.tsx    # AI chatbot widget
-│   ├── ErrorBoundary.tsx      # Error handling wrapper
-│   ├── Footer.tsx             # Site footer
-│   ├── Navbar.tsx             # Navigation header
-│   └── ThemeToggle.tsx        # Dark/light mode switch
+├── 📁 client/                    # Frontend (React + Vite)
+│   ├── 📁 src/
+│   │   ├── 📁 components/          # Reusable React components
+│   │   │   ├── DesignAssistant.tsx   # AI chatbot widget
+│   │   │   ├── ErrorBoundary.tsx     # Error handling wrapper
+│   │   │   ├── Footer.tsx            # Site footer
+│   │   │   ├── Navbar.tsx            # Navigation header
+│   │   │   └── ThemeToggle.tsx       # Dark/light mode switch
+│   │   │
+│   │   ├── 📁 pages/               # Route page components
+│   │   │   ├── Home.tsx              # Landing page with hero section
+│   │   │   ├── About.tsx             # Team profiles & company info
+│   │   │   ├── Gallery.tsx           # Project showcase with filters
+│   │   │   ├── ProjectDetail.tsx     # Individual project view
+│   │   │   ├── Services.tsx          # Services listing
+│   │   │   ├── ServiceDetail.tsx     # Individual service view
+│   │   │   └── Contact.tsx           # Contact form
+│   │   │
+│   │   ├── 📄 App.tsx              # Main React application
+│   │   ├── 📄 index.tsx            # React entry point
+│   │   └── 📄 types.ts             # Frontend TypeScript interfaces
+│   │
+│   └── 📄 index.html             # HTML template
 │
-├── 📁 pages/                # Route page components
-│   ├── Home.tsx               # Landing page with hero section
-│   ├── About.tsx              # Team profiles & company info
-│   ├── Gallery.tsx            # Project showcase with filters
-│   ├── ProjectDetail.tsx      # Individual project view
-│   ├── Services.tsx           # Services listing
-│   ├── ServiceDetail.tsx      # Individual service view
-│   └── Contact.tsx            # Contact form
+├── 📁 server/                    # Backend (Express + MongoDB)
+│   ├── 📁 models/                # MongoDB/Mongoose schemas
+│   │   ├── Project.ts              # Project data model
+│   │   ├── TeamMember.ts           # Team member model
+│   │   ├── Service.ts              # Service model
+│   │   └── Contact.ts              # Contact submission model
+│   │
+│   ├── 📁 services/              # Business logic & external APIs
+│   │   ├── geminiService.ts        # Google Gemini AI integration
+│   │   └── emailService.ts         # Nodemailer email handling
+│   │
+│   ├── 📁 middleware/            # Express middleware
+│   │   ├── errorHandler.ts         # Global error handling
+│   │   ├── validation.ts           # Request validation
+│   │   └── rateLimit.ts            # API rate limiting
+│   │
+│   ├── 📄 server.ts              # Express backend server
+│   ├── 📄 constants.tsx          # Seed data (12 projects, 8 team members)
+│   └── 📄 types.ts               # Backend TypeScript interfaces
 │
-├── 📁 models/               # MongoDB/Mongoose schemas
-│   ├── Project.ts             # Project data model
-│   ├── TeamMember.ts          # Team member model
-│   ├── Service.ts             # Service model
-│   └── Contact.ts             # Contact submission model
-│
-├── 📁 services/             # Business logic & external APIs
-│   ├── geminiService.ts       # Google Gemini AI integration
-│   └── emailService.ts        # Nodemailer email handling
-│
-├── 📁 middleware/           # Express middleware
-│   ├── errorHandler.ts        # Global error handling
-│   ├── validation.ts          # Request validation
-│   └── rateLimit.ts           # API rate limiting
-│
-├── 📄 App.tsx               # Main React application
-├── 📄 server.ts             # Express backend server
-├── 📄 types.ts              # TypeScript interfaces
-├── 📄 constants.tsx         # Seed data (12 projects, 8 team members)
-└── 📄 vite.config.ts        # Vite build configuration
+├── 📁 dist/                      # Production build output
+├── 📄 package.json               # Dependencies and scripts
+├── 📄 tsconfig.json              # TypeScript configuration
+├── 📄 vite.config.ts             # Vite build configuration
+└── 📄 .env.example               # Environment variables template
 ```
 
 ---

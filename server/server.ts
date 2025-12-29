@@ -5,16 +5,16 @@ import cors from 'cors';
 import helmet from 'helmet';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { ProjectModel } from './models/Project';
-import { ServiceModel } from './models/Service';
-import { TeamMemberModel } from './models/TeamMember';
-import { ContactModel } from './models/Contact';
-import { PROJECTS, SERVICES, TEAM } from './constants';
-import { getArchitecturalAdvice } from './services/geminiService';
-import { sendContactNotification, sendAutoReply } from './services/emailService';
-import { contactValidationRules, validate } from './middleware/validation';
-import { errorHandler, asyncHandler, CustomError } from './middleware/errorHandler';
-import { generalLimiter, aiLimiter, contactLimiter } from './middleware/rateLimit';
+import { ProjectModel } from './models/Project.js';
+import { ServiceModel } from './models/Service.js';
+import { TeamMemberModel } from './models/TeamMember.js';
+import { ContactModel } from './models/Contact.js';
+import { PROJECTS, SERVICES, TEAM } from './constants.js';
+import { getArchitecturalAdvice } from './services/geminiService.js';
+import { sendContactNotification, sendAutoReply } from './services/emailService.js';
+import { contactValidationRules, validate } from './middleware/validation.js';
+import { errorHandler, asyncHandler, CustomError } from './middleware/errorHandler.js';
+import { generalLimiter, aiLimiter, contactLimiter } from './middleware/rateLimit.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,8 +29,16 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false, // Allow embedding external images
 }) as any);
 
-// Fix: Cast middleware to any to resolve type mismatch between Express and connect-based middleware (cors, express.json)
-app.use(cors() as any);
+// CORS configuration - restrict origins in production
+const corsOptions = {
+  origin: isProduction 
+    ? (process.env.ALLOWED_ORIGINS || 'https://createxarchitects.com').split(',')
+    : true, // Allow all in development
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+app.use(cors(corsOptions) as any);
 app.use(express.json() as any);
 
 // Apply general rate limiting to all routes
@@ -207,33 +215,35 @@ app.post(
 
 /**
  * GET /api/contact - Get all contact submissions (Admin endpoint)
- * Optional: Add authentication middleware in production
+ * TODO: Add authentication middleware in production
  */
 app.get(
   '/api/contact',
   asyncHandler(async (req, res) => {
     const { status, page = 1, limit = 20, sort = '-submittedAt' } = req.query;
 
-    // Build query
+    // Build query with NoSQL injection prevention
     const query: any = {};
-    if (status && typeof status === 'string') {
+    const allowedStatuses = ['new', 'read', 'replied', 'archived'];
+    if (status && typeof status === 'string' && allowedStatuses.includes(status)) {
       query.status = status;
     }
 
-    // Pagination
-    const pageNum = parseInt(page as string, 10);
-    const limitNum = parseInt(limit as string, 10);
+    // Pagination with bounds
+    const pageNum = Math.max(1, parseInt(page as string, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit as string, 10) || 20));
     const skip = (pageNum - 1) * limitNum;
 
-    // Sorting
-    const sortField = sort.toString().startsWith('-') 
-      ? sort.toString().substring(1) 
-      : sort.toString();
-    const sortOrder = sort.toString().startsWith('-') ? -1 : 1;
+    // Sorting with allowed fields only (prevent injection)
+    const allowedSortFields = ['submittedAt', 'status', 'firstName', 'lastName', 'email'];
+    const sortString = sort.toString();
+    const sortField = sortString.startsWith('-') ? sortString.substring(1) : sortString;
+    const sortOrder = sortString.startsWith('-') ? -1 : 1;
+    const finalSortField = allowedSortFields.includes(sortField) ? sortField : 'submittedAt';
 
     // Execute query
     const contacts = await ContactModel.find(query)
-      .sort({ [sortField]: sortOrder })
+      .sort({ [finalSortField]: sortOrder })
       .skip(skip)
       .limit(limitNum)
       .select('-__v')
@@ -300,7 +310,7 @@ app.use(errorHandler);
 
 // Serve static files from the React app in production
 if (isProduction) {
-  const distPath = path.join(__dirname, 'dist');
+  const distPath = path.join(__dirname, '..', 'dist');
   app.use(express.static(distPath));
   
   // The "catchall" handler: for any request that doesn't match an API route, send back React's index.html file.
@@ -316,7 +326,7 @@ if (isProduction) {
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
   if (isProduction) {
-    console.log(`Serving production build from ${path.join(__dirname, 'dist')}`);
+    console.log(`Serving production build from ${path.join(__dirname, '..', 'dist')}`);
   } else {
     console.log('Running in development mode');
   }

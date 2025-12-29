@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:server": "tsx server.ts",
+    "dev:server": "tsx server/server.ts",
     "dev:all": "concurrently \"npm run dev:server\" \"npm run dev\"",
     "build": "vite build",
     "build:server": "tsc --noEmit && echo 'TypeScript check passed'",
-    "start": "cross-env NODE_ENV=production tsx server.ts",
-    "start:prod": "cross-env NODE_ENV=production node server.js",
+    "start": "cross-env NODE_ENV=production tsx server/server.ts",
+    "start:prod": "cross-env NODE_ENV=production node server/server.js",
     "preview": "vite preview",
     "production": "npm run build && npm run start"
   },
