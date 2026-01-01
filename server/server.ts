@@ -46,12 +46,26 @@ app.use(generalLimiter as any);
 
 // MongoDB Connection
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/createx_architects';
+let isMongoConnected = false;
+
 mongoose.connect(MONGODB_URI)
   .then(async () => {
     console.log('Connected to MongoDB');
+    isMongoConnected = true;
     await seedDatabase();
   })
-  .catch(err => console.error('MongoDB connection error:', err));
+  .catch(err => {
+    console.error('MongoDB connection error:', err);
+    console.log('⚠️ Running with static fallback data (MongoDB unavailable)');
+  });
+
+// Listen for connection events
+mongoose.connection.on('connected', () => {
+  isMongoConnected = true;
+});
+mongoose.connection.on('disconnected', () => {
+  isMongoConnected = false;
+});
 
 // Seeding logic for initial run
 async function seedDatabase() {
@@ -80,6 +94,25 @@ const transformId = (doc: any) => {
 // Projects API with filtering, pagination support
 app.get('/api/projects', async (req, res) => {
   try {
+    // Fallback to static data if MongoDB is not connected
+    if (!isMongoConnected) {
+      const { category, featured, limit } = req.query;
+      let filteredProjects = [...PROJECTS];
+      
+      if (category && category !== 'All') {
+        filteredProjects = filteredProjects.filter(p => p.category === category);
+      }
+      if (featured === 'true') {
+        filteredProjects = filteredProjects.filter(p => p.featured);
+      }
+      if (limit) {
+        filteredProjects = filteredProjects.slice(0, parseInt(limit as string, 10));
+      }
+      
+      res.json(filteredProjects);
+      return;
+    }
+
     const { category, featured, limit, page = 1 } = req.query;
     
     // Build query
@@ -107,7 +140,8 @@ app.get('/api/projects', async (req, res) => {
     res.json(projects.map(transformId));
   } catch (error) {
     console.error('Error fetching projects:', error);
-    res.status(500).json({ error: 'Failed to fetch projects' });
+    // Fallback to static data on error
+    res.json(PROJECTS);
   }
 });
 
@@ -115,6 +149,17 @@ app.get('/api/projects', async (req, res) => {
 app.get('/api/projects/:id', async (req, res) => {
   try {
     const { id } = req.params;
+    
+    // Fallback to static data if MongoDB is not connected
+    if (!isMongoConnected) {
+      const project = PROJECTS.find(p => p.id === id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found' });
+        return;
+      }
+      res.json(project);
+      return;
+    }
     
     // Try to find by MongoDB ObjectId or by custom id field
     let project = null;
@@ -142,21 +187,33 @@ app.get('/api/projects/:id', async (req, res) => {
 
 app.get('/api/services', async (req, res) => {
   try {
+    // Fallback to static data if MongoDB is not connected
+    if (!isMongoConnected) {
+      res.json(SERVICES);
+      return;
+    }
     const services = await ServiceModel.find();
     res.json(services.map(transformId));
   } catch (error) {
     console.error('Error fetching services:', error);
-    res.status(500).json({ error: 'Failed to fetch services' });
+    // Fallback on error
+    res.json(SERVICES);
   }
 });
 
 app.get('/api/team', async (req, res) => {
   try {
+    // Fallback to static data if MongoDB is not connected
+    if (!isMongoConnected) {
+      res.json(TEAM);
+      return;
+    }
     const team = await TeamMemberModel.find();
     res.json(team.map(transformId));
   } catch (error) {
     console.error('Error fetching team:', error);
-    res.status(500).json({ error: 'Failed to fetch team' });
+    // Fallback on error
+    res.json(TEAM);
   }
 });
 
