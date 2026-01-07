@@ -369,11 +369,17 @@ if (isProduction) {
   });
 }
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  if (isProduction) {
-    console.log(`Serving production build from ${path.join(__dirname, '..', 'dist')}`);
-  } else {
-    console.log('Running in development mode');
-  }
-});
+// Export app for testing
+export { app };
+
+// Only start server if not imported (not in test mode)
+if (import.meta.url === `file://${process.argv[1]}`) {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    if (isProduction) {
+      console.log(`Serving production build from ${path.join(__dirname, '..', 'dist')}`);
+    } else {
+      console.log('Running in development mode');
+    }
+  });
+}
