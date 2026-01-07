@@ -267,7 +267,7 @@ export const TEAM: TeamMember[] = [
     name: 'Alexander Sterling', 
     role: 'Principal Architect',
     bio: 'With over 15 years of experience in sustainable architecture, Alexander leads our design philosophy with a focus on innovation and environmental responsibility.',
-    imageUrl: 'https://picsum.photos/seed/alex/400/600',
+    imageUrl: '/images/team/team-member-1.png',
     specializations: ['Sustainable Design', 'Commercial Architecture', 'Urban Development'],
     email: 'alex@createxarchitects.com',
     linkedin: 'https://linkedin.com/in/alexandersterling',

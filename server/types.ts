@@ -61,6 +61,6 @@ export interface ContactFormData {
   service?: string;
   projectType?: string;
   budget?: string;
-  inquiryType: string;
+  inquiryType: 'General Inquiry' | 'Project Consultation' | 'Career Opportunity';
   message: string;
 }

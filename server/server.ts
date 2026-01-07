@@ -14,6 +14,7 @@ import { getArchitecturalAdvice } from './services/geminiService.js';
 import { sendContactNotification, sendAutoReply } from './services/emailService.js';
 import { errorHandler, asyncHandler, CustomError } from './middleware/errorHandler.js';
 import { generalLimiter, aiLimiter, contactLimiter } from './middleware/rateLimit.js';
+import { contactValidationRules, validate } from './middleware/validation.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -225,17 +226,10 @@ app.get('/api/team', async (req, res) => {
 app.post(
   '/api/contact',
   contactLimiter as any,
+  ...(contactValidationRules() as any),
+  validate as any,
   asyncHandler(async (req, res) => {
     const { firstName, lastName, email, inquiryType, message } = req.body;
-
-    // Basic validation
-    if (!firstName || !lastName || !email || !message) {
-      res.status(400).json({
-        success: false,
-        error: 'Please fill in all required fields (First Name, Last Name, Email, Message)',
-      });
-      return;
-    }
 
     // Save contact submission to database
     const contact = new ContactModel({
@@ -370,11 +364,7 @@ if (isProduction) {
   app.use(express.static(distPath));
   
   // The "catchall" handler: for any request that doesn't match an API route, send back React's index.html file.
-  app.get('*', (req, res) => {
-    // Don't serve index.html for API routes
-    if (req.path.startsWith('/api')) {
-      return res.status(404).json({ error: 'API route not found' });
-    }
+  app.get(/^(?!\/api).*/, (req, res) => {
     res.sendFile(path.join(distPath, 'index.html'));
   });
 }
