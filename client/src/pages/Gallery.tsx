@@ -33,24 +33,24 @@ const Gallery: React.FC = () => {
     : projects.filter(p => p.category === filter);
 
   return (
-    <div className="pt-24 min-h-screen">
-      <section className="py-24 px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <div className="mb-24 flex flex-col items-center text-center">
-          <span className="text-primary font-bold tracking-[0.3em] uppercase text-xs mb-4">Selected Works</span>
-          <h1 className="font-display text-5xl md:text-8xl text-background-dark dark:text-white mb-8">
-            Our <span className="text-primary italic">Portfolio</span>
+    <div className="pt-20 sm:pt-24 min-h-screen">
+      <section className="py-12 sm:py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <div className="mb-12 sm:mb-16 md:mb-24 flex flex-col items-center text-center">
+          <span className="text-primary font-bold tracking-[0.2em] sm:tracking-[0.3em] uppercase text-[10px] sm:text-xs mb-3 sm:mb-4">Selected Works</span>
+          <h1 className="font-body font-light text-2xl sm:text-3xl md:text-4xl lg:text-6xl text-background-dark dark:text-white tracking-[0.1em] sm:tracking-[0.15em] md:tracking-[0.2em] uppercase mb-4 sm:mb-6 md:mb-8 px-2">
+            OUR <span className="text-primary">PORTFOLIO</span>
           </h1>
-          <div className="w-24 h-px bg-primary/30 mb-8"></div>
-          <p className="font-serif text-xl text-gray-600 dark:text-gray-400 max-w-2xl italic">
+          <div className="w-16 sm:w-24 h-px bg-primary/30 mb-4 sm:mb-6 md:mb-8"></div>
+          <p className="font-serif text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl italic px-2">
             Exploring the boundaries between function and form. Each project is a testament to our commitment to timeless design.
           </p>
           
-          <div className="mt-16 flex flex-wrap justify-center gap-6 md:gap-12">
+          <div className="mt-8 sm:mt-12 md:mt-16 flex flex-wrap justify-center gap-3 sm:gap-4 md:gap-6 lg:gap-12">
             {categories.map(cat => (
               <button
                 key={cat}
                 onClick={() => setFilter(cat)}
-                className={`text-xs font-bold uppercase tracking-widest transition-all pb-2 border-b-2 ${
+                className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest transition-all pb-1 sm:pb-2 border-b-2 ${
                   filter === cat 
                     ? 'text-primary border-primary' 
                     : 'text-gray-400 border-transparent hover:text-primary hover:border-primary/50'
@@ -67,12 +67,12 @@ const Gallery: React.FC = () => {
             <span className="material-icons animate-spin text-primary text-5xl">architecture</span>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8 lg:gap-12">
             {filteredProjects.map((p, idx) => (
               <Link 
                 to={`/project/${p.id}`}
                 key={p.id || idx} 
-                className={`group relative overflow-hidden h-[500px] cursor-pointer shadow-xl ${
+                className={`group relative overflow-hidden h-[300px] sm:h-[400px] md:h-[450px] lg:h-[500px] cursor-pointer shadow-xl ${
                   idx % 4 === 1 ? 'lg:col-span-2' : ''
                 }`}
               >

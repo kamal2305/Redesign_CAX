@@ -39,10 +39,10 @@ const Navbar: React.FC = () => {
         <div className="flex justify-between items-center h-full">
           {/* Logo */}
           <Link to="/" className="flex-shrink-0 flex items-center group cursor-pointer relative z-[110]">
-            <span className={`font-display font-bold text-3xl tracking-[0.2em] transition-colors ${
+            <span className={`font-body font-light text-[10px] xs:text-xs sm:text-sm md:text-base tracking-[0.15em] sm:tracking-[0.2em] md:tracking-[0.3em] uppercase transition-colors ${
               isOpen ? 'text-white' : 'text-background-dark dark:text-white'
             } group-hover:text-primary`}>
-              C<span className="text-primary mx-0.5 inline-block transform -rotate-12">X</span>A
+              CREATE<span className="text-primary text-base sm:text-lg md:text-xl lg:text-2xl mx-0.5 sm:mx-1 transition-colors group-hover:text-background-dark dark:group-hover:text-white">X</span>ARC<span className="text-primary text-base sm:text-lg md:text-xl lg:text-2xl transition-colors group-hover:text-background-dark dark:group-hover:text-white">H</span>ITECTS
             </span>
           </Link>
 
@@ -91,12 +91,6 @@ const Navbar: React.FC = () => {
       <div className={`fixed inset-0 bg-background-dark z-[100] md:hidden transition-all duration-500 ease-in-out ${
         isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none translate-x-full'
       }`}>
-        {/* Decorative Background Element */}
-        <div className="absolute top-0 right-0 w-full h-full opacity-10 pointer-events-none">
-           <div className="absolute top-1/4 -right-20 w-96 h-96 border border-primary/30 rounded-full"></div>
-           <div className="absolute bottom-1/4 -left-20 w-64 h-64 border border-white/10 rounded-full"></div>
-        </div>
-
         <div className="flex flex-col items-center justify-center h-full space-y-10 px-6 relative z-10">
           {navLinks.map((link, idx) => (
             <Link

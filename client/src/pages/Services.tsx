@@ -100,17 +100,17 @@ const Services: React.FC = () => {
   };
 
   return (
-    <div className="pt-24 min-h-screen">
+    <div className="pt-20 sm:pt-24 min-h-screen">
       {/* Intro Header */}
-      <section className="relative py-24 px-6 lg:px-8 border-b border-gray-200 dark:border-white/5 bg-surface-light dark:bg-background-dark overflow-hidden">
+      <section className="relative py-12 sm:py-16 md:py-24 px-4 sm:px-6 lg:px-8 border-b border-gray-200 dark:border-white/5 bg-surface-light dark:bg-background-dark overflow-hidden">
         <div className="absolute top-0 right-0 w-1/3 h-full bg-primary/5 hidden lg:block -skew-x-12 transform translate-x-20"></div>
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="max-w-3xl">
-            <span className="text-primary font-bold uppercase tracking-widest text-xs mb-4 block">Our Expertise</span>
-            <h1 className="font-display text-5xl md:text-7xl text-background-dark dark:text-white mb-8 leading-tight">
-              Crafting Visions into <span className="italic text-primary">Reality</span>
+            <span className="text-primary font-bold uppercase tracking-wider sm:tracking-widest text-[10px] sm:text-xs mb-3 sm:mb-4 block">Our Expertise</span>
+            <h1 className="font-body font-light text-2xl sm:text-3xl md:text-4xl lg:text-6xl text-background-dark dark:text-white tracking-[0.1em] sm:tracking-[0.15em] md:tracking-[0.2em] uppercase mb-4 sm:mb-6 md:mb-8 leading-tight">
+              CRAFTING VISIONS INTO <span className="text-primary">REALITY</span>
             </h1>
-            <p className="text-xl text-gray-600 dark:text-gray-300 font-serif leading-relaxed">
+            <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-300 font-serif leading-relaxed">
               At CreateX Architects, we offer a comprehensive suite of architectural and construction services tailored to bring your boldest dreams to life.
             </p>
           </div>
@@ -118,14 +118,14 @@ const Services: React.FC = () => {
       </section>
 
       {/* Services Grid */}
-      <section className="py-24 px-6 lg:px-8 bg-background-light dark:bg-background-dark">
+      <section className="py-12 sm:py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-background-light dark:bg-background-dark">
         <div className="max-w-7xl mx-auto">
           {loading ? (
-             <div className="flex justify-center py-20">
-              <span className="material-icons animate-spin text-primary text-5xl">architecture</span>
+             <div className="flex justify-center py-12 sm:py-20">
+              <span className="material-icons animate-spin text-primary text-4xl sm:text-5xl">architecture</span>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               {services.map((s) => {
                 const details = serviceDetails[s.title];
                 const isExpanded = expandedService === s.title;

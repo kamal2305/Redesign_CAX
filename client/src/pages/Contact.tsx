@@ -52,49 +52,49 @@ const Contact: React.FC = () => {
         <div className="absolute inset-0 bg-gradient-to-br from-background-light/95 via-background-light/80 to-background-light/95 dark:from-background-dark/95 dark:via-background-dark/80 dark:to-background-dark/95"></div>
       </div>
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 mt-12 py-20">
-        <div className="mb-24 text-center md:text-left">
-          <h1 className="font-display text-5xl md:text-8xl text-background-dark dark:text-white font-medium mb-6">
-            Let's Start <br/> <span className="text-primary italic">Creating</span>.
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-12 py-12 sm:py-16 md:py-20">
+        <div className="mb-12 sm:mb-16 md:mb-24 text-center md:text-left">
+          <h1 className="font-body font-light text-2xl sm:text-3xl md:text-4xl lg:text-6xl text-background-dark dark:text-white tracking-[0.1em] sm:tracking-[0.15em] md:tracking-[0.2em] uppercase mb-4 sm:mb-6">
+            LET'S START <br/> <span className="text-primary">CREATING</span>
           </h1>
-          <p className="font-serif text-2xl text-gray-600 dark:text-gray-400 max-w-2xl italic">
+          <p className="font-serif text-base sm:text-lg md:text-xl lg:text-2xl text-gray-600 dark:text-gray-400 max-w-2xl italic mx-auto md:mx-0">
             Ready to bring your vision to life? Contact our team for consultations or project inquiries.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 xl:gap-24 items-start">
           {/* Info Side */}
-          <div className="lg:col-span-5 space-y-12">
-            <div className="space-y-10">
+          <div className="lg:col-span-5 space-y-8 sm:space-y-10 md:space-y-12">
+            <div className="space-y-6 sm:space-y-8 md:space-y-10">
               <div className="flex group">
-                <div className="flex-shrink-0 mr-8 w-16 h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
-                  <span className="material-icons text-3xl">location_on</span>
+                <div className="flex-shrink-0 mr-4 sm:mr-6 md:mr-8 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
+                  <span className="material-icons text-xl sm:text-2xl md:text-3xl">location_on</span>
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">Our Studio</h3>
-                  <p className="font-display text-2xl text-gray-800 dark:text-gray-200">
+                  <h3 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">Our Studio</h3>
+                  <p className="font-display text-base sm:text-lg md:text-xl lg:text-2xl text-gray-800 dark:text-gray-200">
                     MGR University Rd, VGP Amudha Nagar,<br/>Maduravoyal, Chennai, Tamil Nadu 600095, India
                   </p>
                 </div>
               </div>
               <div className="flex group">
-                <div className="flex-shrink-0 mr-8 w-16 h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
-                  <span className="material-icons text-3xl">email</span>
+                <div className="flex-shrink-0 mr-4 sm:mr-6 md:mr-8 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
+                  <span className="material-icons text-xl sm:text-2xl md:text-3xl">email</span>
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">Email Us</h3>
-                  <a className="font-display text-2xl text-gray-800 dark:text-gray-200 hover:text-primary transition-colors" href="mailto:createXarcHitects@gmail.com">
+                  <h3 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">Email Us</h3>
+                  <a className="font-display text-base sm:text-lg md:text-xl lg:text-2xl text-gray-800 dark:text-gray-200 hover:text-primary transition-colors break-all" href="mailto:createXarcHitects@gmail.com">
                     createXarcHitects@gmail.com
                   </a>
                 </div>
               </div>
               <div className="flex group">
-                <div className="flex-shrink-0 mr-8 w-16 h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
-                  <span className="material-icons text-3xl">call</span>
+                <div className="flex-shrink-0 mr-4 sm:mr-6 md:mr-8 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
+                  <span className="material-icons text-xl sm:text-2xl md:text-3xl">call</span>
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">Call Us</h3>
-                  <p className="font-display text-xl text-gray-800 dark:text-gray-200">
+                  <h3 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">Call Us</h3>
+                  <p className="font-display text-base sm:text-lg md:text-xl text-gray-800 dark:text-gray-200">
                     +91 7358362016<br/>
                     +91 9344585784<br/>
                     +91 9444334439
@@ -104,7 +104,7 @@ const Contact: React.FC = () => {
             </div>
 
             {/* Map Placeholder */}
-            <div className="w-full h-80 rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10 relative grayscale hover:grayscale-0 transition-all duration-1000">
+            <div className="w-full h-48 sm:h-64 md:h-80 rounded-xl sm:rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10 relative grayscale hover:grayscale-0 transition-all duration-1000">
               <iframe 
                 className="w-full h-full border-0"
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d243.5!2d80.1789869!3d13.0683211!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52610078797a0d%3A0x4ce34559253ac7e4!2sCreateX%20architects!5e0!3m2!1sen!2sin!4v1703412345678!5m2!1sen!2sin"
@@ -117,7 +117,7 @@ const Contact: React.FC = () => {
 
           {/* Form Side */}
           <div className="lg:col-span-7">
-            <div className="bg-white dark:bg-surface-dark border border-gray-100 dark:border-white/5 p-12 md:p-16 rounded-3xl shadow-2xl">
+            <div className="bg-white dark:bg-surface-dark border border-gray-100 dark:border-white/5 p-6 sm:p-8 md:p-12 lg:p-16 rounded-xl sm:rounded-2xl md:rounded-3xl shadow-xl sm:shadow-2xl">
               {submitStatus.type && (
                 <div className={`mb-6 p-4 rounded-lg ${
                   submitStatus.type === 'success' 

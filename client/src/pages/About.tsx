@@ -29,7 +29,7 @@ const About: React.FC = () => {
   return (
     <div className="pt-24 min-h-screen">
       {/* Hero Header */}
-      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
+      <section className="relative h-[50vh] sm:h-[55vh] md:h-[60vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img 
             alt="Office" 
@@ -38,39 +38,39 @@ const About: React.FC = () => {
           />
           <div className="absolute inset-0 bg-background-dark/80 backdrop-blur-sm"></div>
         </div>
-        <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
-          <span className="block text-primary text-xs font-bold uppercase tracking-[0.3em] mb-4">Our Story</span>
-          <h1 className="font-display text-5xl md:text-7xl text-white font-medium mb-6">
-            Designing the <span className="italic font-light text-primary">Extraordinary</span>
+        <div className="relative z-10 text-center px-4 sm:px-6 max-w-4xl mx-auto">
+          <span className="block text-primary text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-3 sm:mb-4">Our Story</span>
+          <h1 className="font-body font-light text-2xl sm:text-3xl md:text-4xl lg:text-6xl text-white tracking-[0.1em] sm:tracking-[0.15em] md:tracking-[0.2em] uppercase mb-4 sm:mb-6">
+            DESIGNING THE <span className="text-primary">EXTRAORDINARY</span>
           </h1>
-          <p className="font-serif text-lg md:text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
+          <p className="font-serif text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed px-2">
             We don't just build structures; we craft environments that inspire, endure, and elevate the human experience.
           </p>
         </div>
       </section>
 
       {/* Legacy Section */}
-      <section className="py-24 px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+      <section className="py-12 sm:py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-12 lg:gap-20 items-center">
           <div>
-            <h2 className="font-display text-4xl text-gray-900 dark:text-white mb-8">A Legacy of <br/><span className="text-primary italic">Innovation</span></h2>
-            <div className="space-y-6 text-gray-600 dark:text-gray-300 leading-relaxed font-light text-lg">
+            <h2 className="font-body font-light text-2xl sm:text-3xl md:text-4xl text-gray-900 dark:text-white tracking-[0.1em] sm:tracking-[0.15em] uppercase mb-6 sm:mb-8">A LEGACY OF <br/><span className="text-primary">INNOVATION</span></h2>
+            <div className="space-y-4 sm:space-y-6 text-gray-600 dark:text-gray-300 leading-relaxed font-light text-base sm:text-lg">
               <p>Founded in 2024, CreateX Architects began with a simple yet ambitious vision: to bridge the gap between functional engineering and artistic expression.</p>
               <p>In our journey, we have evolved into a multidisciplinary firm known for our commitment to sustainable design and aesthetic precision.</p>
               <p>Our portfolio spans residential masterpieces, commercial landmarks, and cultural hubs. We believe that every line drawn on paper should translate into a meaningful interaction in the real world.</p>
             </div>
-            <div className="grid grid-cols-3 gap-8 mt-12 pt-12 border-t border-gray-200 dark:border-white/10">
+            <div className="grid grid-cols-3 gap-4 sm:gap-8 mt-8 sm:mt-12 pt-8 sm:pt-12 border-t border-gray-200 dark:border-white/10">
               <div>
-                <span className="block text-4xl font-display text-primary font-bold">15+</span>
-                <span className="text-xs uppercase tracking-widest text-gray-500 mt-1">Projects</span>
+                <span className="block text-2xl sm:text-3xl md:text-4xl font-display text-primary font-bold">15+</span>
+                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-gray-500 mt-1">Projects</span>
               </div>
               <div>
-                <span className="block text-4xl font-display text-primary font-bold">1</span>
-                <span className="text-xs uppercase tracking-widest text-gray-500 mt-1">Year</span>
+                <span className="block text-2xl sm:text-3xl md:text-4xl font-display text-primary font-bold">1</span>
+                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-gray-500 mt-1">Year</span>
               </div>
               <div>
-                <span className="block text-4xl font-display text-primary font-bold">2+</span>
-                <span className="text-xs uppercase tracking-widest text-gray-500 mt-1">Awards</span>
+                <span className="block text-2xl sm:text-3xl md:text-4xl font-display text-primary font-bold">2+</span>
+                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-gray-500 mt-1">Awards</span>
               </div>
             </div>
           </div>
