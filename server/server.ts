@@ -12,7 +12,6 @@ import { ContactModel } from './models/Contact.js';
 import { PROJECTS, SERVICES, TEAM } from './constants.js';
 import { getArchitecturalAdvice } from './services/geminiService.js';
 import { sendContactNotification, sendAutoReply } from './services/emailService.js';
-import { contactValidationRules, validate } from './middleware/validation.js';
 import { errorHandler, asyncHandler, CustomError } from './middleware/errorHandler.js';
 import { generalLimiter, aiLimiter, contactLimiter } from './middleware/rateLimit.js';
 

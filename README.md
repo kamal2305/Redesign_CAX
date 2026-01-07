@@ -162,7 +162,6 @@ createx-architects/
 │   │   │   ├── Gallery.tsx           # Project showcase with filters
 │   │   │   ├── ProjectDetail.tsx     # Individual project view
 │   │   │   ├── Services.tsx          # Services listing
-│   │   │   ├── ServiceDetail.tsx     # Individual service view
 │   │   │   └── Contact.tsx           # Contact form
 │   │   │
 │   │   ├── 📄 App.tsx              # Main React application

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -42,7 +41,7 @@ const Navbar: React.FC = () => {
             <span className={`font-body font-light text-[10px] xs:text-xs sm:text-sm md:text-base tracking-[0.15em] sm:tracking-[0.2em] md:tracking-[0.3em] uppercase transition-colors ${
               isOpen ? 'text-white' : 'text-background-dark dark:text-white'
             } group-hover:text-primary`}>
-              CREATE<span className="text-primary text-base sm:text-lg md:text-xl lg:text-2xl mx-0.5 sm:mx-1 transition-colors group-hover:text-background-dark dark:group-hover:text-white">X</span>ARC<span className="text-primary text-base sm:text-lg md:text-xl lg:text-2xl transition-colors group-hover:text-background-dark dark:group-hover:text-white">H</span>ITECTS
+              CREATE<span className="text-primary text-[15px] sm:text-[17px] md:text-[19px] lg:text-[22px] mx-0.5 sm:mx-1 transition-colors group-hover:text-background-dark dark:group-hover:text-white">X</span>ARC<span className="text-primary text-[15px] sm:text-[17px] md:text-[19px] lg:text-[22px] transition-colors group-hover:text-background-dark dark:group-hover:text-white">H</span>ITECTS
             </span>
           </Link>
 
