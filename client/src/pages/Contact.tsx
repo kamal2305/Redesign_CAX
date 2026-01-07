@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { COMPANY_INFO, INQUIRY_TYPES } from '../config';
 
 const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -10,9 +11,42 @@ const Contact: React.FC = () => {
   });
   const [loading, setLoading] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+    
+    if (!formData.firstName.trim()) {
+      newErrors.firstName = 'First name is required';
+    }
+    if (!formData.lastName.trim()) {
+      newErrors.lastName = 'Last name is required';
+    }
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Please enter a valid email address';
+    }
+    if (!formData.message.trim()) {
+      newErrors.message = 'Message is required';
+    } else if (formData.message.trim().length < 10) {
+      newErrors.message = 'Message must be at least 10 characters';
+    }
+    
+    return newErrors;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate form
+    const validationErrors = validateForm();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+    
+    setErrors({});
     setLoading(true);
     setSubmitStatus({ type: null, message: '' });
 
@@ -72,7 +106,7 @@ const Contact: React.FC = () => {
                 <div>
                   <h3 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">Our Studio</h3>
                   <p className="font-display text-base sm:text-lg md:text-xl lg:text-2xl text-gray-800 dark:text-gray-200">
-                    MGR University Rd, VGP Amudha Nagar,<br/>Maduravoyal, Chennai, Tamil Nadu 600095, India
+                    {COMPANY_INFO.location.fullAddress}
                   </p>
                 </div>
               </div>
@@ -82,8 +116,8 @@ const Contact: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">Email Us</h3>
-                  <a className="font-display text-base sm:text-lg md:text-xl lg:text-2xl text-gray-800 dark:text-gray-200 hover:text-primary transition-colors break-all" href="mailto:createXarcHitects@gmail.com">
-                    createXarcHitects@gmail.com
+                  <a className="font-display text-base sm:text-lg md:text-xl lg:text-2xl text-gray-800 dark:text-gray-200 hover:text-primary transition-colors break-all" href={`mailto:${COMPANY_INFO.contact.email}`}>
+                    {COMPANY_INFO.contact.email}
                   </a>
                 </div>
               </div>
@@ -94,9 +128,12 @@ const Contact: React.FC = () => {
                 <div>
                   <h3 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">Call Us</h3>
                   <p className="font-display text-base sm:text-lg md:text-xl text-gray-800 dark:text-gray-200">
-                    +91 7358362016<br/>
-                    +91 9344585784<br/>
-                    +91 9444334439
+                    {COMPANY_INFO.contact.phones.map((phone, idx) => (
+                      <React.Fragment key={phone}>
+                        {phone}
+                        {idx < COMPANY_INFO.contact.phones.length - 1 && <><br/></>}
+                      </React.Fragment>
+                    ))}
                   </p>
                 </div>
               </div>
@@ -106,10 +143,10 @@ const Contact: React.FC = () => {
             <div className="w-full h-48 sm:h-64 md:h-80 rounded-xl sm:rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10 relative grayscale hover:grayscale-0 transition-all duration-1000">
               <iframe 
                 className="w-full h-full border-0"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d243.5!2d80.1789869!3d13.0683211!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52610078797a0d%3A0x4ce34559253ac7e4!2sCreateX%20architects!5e0!3m2!1sen!2sin!4v1703412345678!5m2!1sen!2sin"
+                src={COMPANY_INFO.mapEmbedUrl}
                 allowFullScreen={true} 
                 loading="lazy"
-                title="Map"
+                title={`${COMPANY_INFO.name} Location Map`}
               ></iframe>
             </div>
           </div>
@@ -135,12 +172,16 @@ const Contact: React.FC = () => {
                       name="firstName"
                       autoComplete="given-name"
                       value={formData.firstName}
-                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                      onChange={(e) => {
+                        setFormData({ ...formData, firstName: e.target.value });
+                        if (errors.firstName) setErrors({ ...errors, firstName: '' });
+                      }}
                       required
-                      className="peer w-full bg-transparent border-0 border-b-2 border-gray-200 dark:border-gray-700 focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white" 
+                      className={`peer w-full bg-transparent border-0 border-b-2 ${errors.firstName ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white`}
                       placeholder=" " 
                     />
-                    <label htmlFor="fname" className="absolute left-3 -top-2 text-xs text-primary uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs">First Name</label>
+                    <label htmlFor="fname" className={`absolute left-3 -top-2 text-xs ${errors.firstName ? 'text-red-500' : 'text-primary'} uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs`}>First Name</label>
+                    {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>}
                   </div>
                   <div className="relative group">
                     <input 
@@ -149,12 +190,16 @@ const Contact: React.FC = () => {
                       name="lastName"
                       autoComplete="family-name"
                       value={formData.lastName}
-                      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                      onChange={(e) => {
+                        setFormData({ ...formData, lastName: e.target.value });
+                        if (errors.lastName) setErrors({ ...errors, lastName: '' });
+                      }}
                       required
-                      className="peer w-full bg-transparent border-0 border-b-2 border-gray-200 dark:border-gray-700 focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white" 
+                      className={`peer w-full bg-transparent border-0 border-b-2 ${errors.lastName ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white`}
                       placeholder=" " 
                     />
-                    <label htmlFor="lname" className="absolute left-3 -top-2 text-xs text-primary uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs">Last Name</label>
+                    <label htmlFor="lname" className={`absolute left-3 -top-2 text-xs ${errors.lastName ? 'text-red-500' : 'text-primary'} uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs`}>Last Name</label>
+                    {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>}
                   </div>
                 </div>
                 <div className="relative group">
@@ -164,12 +209,16 @@ const Contact: React.FC = () => {
                     name="email"
                     autoComplete="email"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, email: e.target.value });
+                      if (errors.email) setErrors({ ...errors, email: '' });
+                    }}
                     required
-                    className="peer w-full bg-transparent border-0 border-b-2 border-gray-200 dark:border-gray-700 focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white" 
+                    className={`peer w-full bg-transparent border-0 border-b-2 ${errors.email ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white`}
                     placeholder=" " 
                   />
-                  <label htmlFor="email" className="absolute left-3 -top-2 text-xs text-primary uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs">Email Address</label>
+                  <label htmlFor="email" className={`absolute left-3 -top-2 text-xs ${errors.email ? 'text-red-500' : 'text-primary'} uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs`}>Email Address</label>
+                  {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
                 </div>
                 <div className="relative group">
                   <select 
@@ -179,9 +228,9 @@ const Contact: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, inquiryType: e.target.value })}
                     className="w-full bg-transparent border-0 border-b-2 border-gray-200 dark:border-gray-700 focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 text-lg text-gray-500 dark:text-gray-300"
                   >
-                    <option>General Inquiry</option>
-                    <option>Project Consultation</option>
-                    <option>Career Opportunity</option>
+                    {INQUIRY_TYPES.map((type) => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
                   </select>
                 </div>
                 <div className="relative group">
@@ -191,12 +240,16 @@ const Contact: React.FC = () => {
                     autoComplete="off"
                     rows={4} 
                     value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, message: e.target.value });
+                      if (errors.message) setErrors({ ...errors, message: '' });
+                    }}
                     required
-                    className="peer w-full bg-transparent border-0 border-b-2 border-gray-200 dark:border-gray-700 focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg resize-none text-gray-800 dark:text-white" 
+                    className={`peer w-full bg-transparent border-0 border-b-2 ${errors.message ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg resize-none text-gray-800 dark:text-white`}
                     placeholder=" "
                   ></textarea>
-                  <label htmlFor="msg" className="absolute left-3 -top-2 text-xs text-primary uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs">Your Message</label>
+                  <label htmlFor="msg" className={`absolute left-3 -top-2 text-xs ${errors.message ? 'text-red-500' : 'text-primary'} uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs`}>Your Message</label>
+                  {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
                 </div>
                 <button 
                   type="submit" 

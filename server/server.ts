@@ -185,7 +185,7 @@ app.get('/api/projects/:id', async (req, res) => {
   }
 });
 
-app.get('/api/services', async (req, res) => {
+app.get('/api/services', async (_req, res) => {
   try {
     // Fallback to static data if MongoDB is not connected
     if (!isMongoConnected) {
@@ -201,7 +201,7 @@ app.get('/api/services', async (req, res) => {
   }
 });
 
-app.get('/api/team', async (req, res) => {
+app.get('/api/team', async (_req, res) => {
   try {
     // Fallback to static data if MongoDB is not connected
     if (!isMongoConnected) {
@@ -364,7 +364,7 @@ if (isProduction) {
   app.use(express.static(distPath));
   
   // The "catchall" handler: for any request that doesn't match an API route, send back React's index.html file.
-  app.get(/^(?!\/api).*/, (req, res) => {
+  app.get(/^(?!\/api).*/, (_req, res) => {
     res.sendFile(path.join(distPath, 'index.html'));
   });
 }
@@ -372,14 +372,12 @@ if (isProduction) {
 // Export app for testing
 export { app };
 
-// Only start server if not imported (not in test mode)
-if (import.meta.url === `file://${process.argv[1]}`) {
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-    if (isProduction) {
-      console.log(`Serving production build from ${path.join(__dirname, '..', 'dist')}`);
-    } else {
-      console.log('Running in development mode');
-    }
-  });
-}
+// Start server
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  if (isProduction) {
+    console.log(`Serving production build from ${path.join(__dirname, '..', 'dist')}`);
+  } else {
+    console.log('Running in development mode');
+  }
+});

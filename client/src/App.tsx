@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense, lazy } from 'react';
 import { 
-  HashRouter as Router, 
+  BrowserRouter as Router, 
   Routes, 
   Route, 
   useLocation 
@@ -10,12 +10,24 @@ import Footer from './components/Footer';
 import ThemeToggle from './components/ThemeToggle';
 import DesignAssistant from './components/DesignAssistant';
 import ErrorBoundary from './components/ErrorBoundary';
-import Home from './pages/Home';
-import About from './pages/About';
-import Services from './pages/Services';
-import Gallery from './pages/Gallery';
-import Contact from './pages/Contact';
-import ProjectDetail from './pages/ProjectDetail';
+
+// Lazy load page components for better performance
+const Home = lazy(() => import('./pages/Home'));
+const About = lazy(() => import('./pages/About'));
+const Services = lazy(() => import('./pages/Services'));
+const Gallery = lazy(() => import('./pages/Gallery'));
+const Contact = lazy(() => import('./pages/Contact'));
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
+
+// Loading component
+const PageLoader: React.FC = () => (
+  <div className="min-h-screen flex items-center justify-center bg-background-light dark:bg-background-dark">
+    <div className="text-center">
+      <span className="material-icons text-5xl text-primary animate-spin">architecture</span>
+      <p className="mt-4 text-gray-600 dark:text-gray-400 font-display text-sm uppercase tracking-widest">Loading...</p>
+    </div>
+  </div>
+);
 
 // Scroll to top on route change. useLocation must be used within a Router context.
 const ScrollToTop: React.FC = () => {
@@ -35,14 +47,16 @@ const App: React.FC = () => {
           <Navbar />
           <div className="flex-grow">
             <ErrorBoundary>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/services" element={<Services />} />
-                <Route path="/gallery" element={<Gallery />} />
-                <Route path="/project/:id" element={<ProjectDetail />} />
-                <Route path="/contact" element={<Contact />} />
-              </Routes>
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/services" element={<Services />} />
+                  <Route path="/gallery" element={<Gallery />} />
+                  <Route path="/project/:id" element={<ProjectDetail />} />
+                  <Route path="/contact" element={<Contact />} />
+                </Routes>
+              </Suspense>
             </ErrorBoundary>
           </div>
           <Footer />

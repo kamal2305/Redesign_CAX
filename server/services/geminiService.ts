@@ -1,10 +1,11 @@
 import { GoogleGenAI } from "@google/genai";
 
 // Get API key from environment variables
-const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY;
+// Note: Server-side uses process.env, client-side uses import.meta.env
+const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
 
 if (!apiKey) {
-  console.warn('Warning: GEMINI_API_KEY or API_KEY not set. AI assistant will not work.');
+  console.warn('Warning: GEMINI_API_KEY not set. AI assistant will not work.');
 }
 
 const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
