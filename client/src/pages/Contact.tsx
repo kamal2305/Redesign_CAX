@@ -116,7 +116,7 @@ const Contact: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">Email Us</h3>
-                  <a className="font-display text-base sm:text-lg md:text-xl lg:text-2xl text-gray-800 dark:text-gray-200 hover:text-primary transition-colors break-all" href={`mailto:${COMPANY_INFO.contact.email}`}>
+                  <a className="font-serif text-base sm:text-lg md:text-xl lg:text-2xl text-gray-800 dark:text-gray-200 hover:text-primary transition-colors break-all" href={`mailto:${COMPANY_INFO.contact.email}`}>
                     {COMPANY_INFO.contact.email}
                   </a>
                 </div>

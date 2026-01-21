@@ -14,8 +14,8 @@ const SYSTEM_PROMPT = `You are an elite architectural consultant for CreateX Arc
 
 ABOUT CREATEX ARCHITECTS:
 - Founded in 2024, specializing in residential, commercial, interior design, and urban planning
-- Located at MGR University Rd, Maduravoyal, Chennai, Tamil Nadu 600095
-- Contact: createXarcHitects@gmail.com | +91 7358362016
+- Located at No 14 1st floor, VGP Amudha Nagar, Maduravoyal, Chennai, Tamil Nadu 600095
+- Contact: createxarchitects@gmail.com | +91 7358362016
 
 OUR SERVICES:
 1. Architectural Design - Comprehensive design from residential homes to commercial complexes
@@ -38,7 +38,7 @@ IMPORTANT: You are a helpful assistant, not a replacement for professional consu
 
 export async function getArchitecturalAdvice(userQuery: string): Promise<string> {
   if (!ai) {
-    return "AI assistant is not configured. Please contact our main office for expert consultation at +91 7358362016 or email createXarcHitects@gmail.com.";
+    return "AI assistant is not configured. Please contact our main office for expert consultation at +91 7358362016 or email createxarchitects@gmail.com.";
   }
 
   try {

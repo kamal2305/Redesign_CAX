@@ -10,14 +10,14 @@ export const COMPANY_INFO = {
     city: 'Chennai',
     state: 'Tamil Nadu',
     country: 'India',
-    address: 'MGR University Rd, VGP Amudha Nagar',
+    address: 'No 14 1st floor, VGP Amudha Nagar',
     locality: 'Maduravoyal',
     postalCode: '600095',
-    fullAddress: 'MGR University Rd, VGP Amudha Nagar, Maduravoyal, Chennai, Tamil Nadu 600095, India'
+    fullAddress: 'No 14 1st floor, VGP Amudha Nagar, Maduravoyal, Chennai, Tamil Nadu 600095, India'
   },
   
   contact: {
-    email: 'createXarcHitects@gmail.com',
+    email: 'createxarchitects@gmail.com',
     phones: ['+91 7358362016', '+91 9344585784', '+91 9444334439'],
     primaryPhone: '+91 7358362016'
   },

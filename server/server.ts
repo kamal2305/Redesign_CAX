@@ -75,6 +75,11 @@ async function seedDatabase() {
     await ServiceModel.insertMany(SERVICES);
     await TeamMemberModel.insertMany(TEAM);
     console.log('Database seeded with initial data');
+  } else {
+    // Always update team data to reflect latest changes
+    await TeamMemberModel.deleteMany({});
+    await TeamMemberModel.insertMany(TEAM);
+    console.log('Team data refreshed');
   }
 }
 
