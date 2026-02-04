@@ -12,7 +12,8 @@
     "start": "cross-env NODE_ENV=production tsx server/server.ts",
     "start:prod": "cross-env NODE_ENV=production node server/server.js",
     "preview": "vite preview",
-    "production": "npm run build && npm run start"
+    "production": "npm run build && npm run start",
+    "deploy": "npm run build && npx gh-pages -d dist"
   },
   "dependencies": {
     "@google/genai": "^1.34.0",
