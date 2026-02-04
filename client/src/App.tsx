@@ -11,6 +11,9 @@ import ThemeToggle from './components/ThemeToggle';
 import DesignAssistant from './components/DesignAssistant';
 import ErrorBoundary from './components/ErrorBoundary';
 
+// Base path for GitHub Pages deployment
+const basename = import.meta.env.BASE_URL;
+
 // Lazy load page components for better performance
 const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
@@ -46,7 +49,7 @@ const ScrollToTop: React.FC = () => {
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
-      <Router>
+      <Router basename={basename}>
         <ScrollToTop />
         <div className="flex flex-col min-h-screen">
           <Navbar />
