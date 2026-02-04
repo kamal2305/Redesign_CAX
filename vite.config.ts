@@ -6,6 +6,7 @@ export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, '.', '');
     return {
       root: '.',
+      base: '/CXA-PRD/',
       publicDir: './client/public',
       server: {
         port: 3000,
