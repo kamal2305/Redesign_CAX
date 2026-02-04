@@ -1,6 +1,31 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Service } from '../types';
+
+// Custom hook for scroll animations
+const useScrollAnimation = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (ref.current) {
+      observer.observe(ref.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, isVisible };
+};
 
 interface ServiceDetail {
   tagline: string;
@@ -74,6 +99,9 @@ const Services: React.FC = () => {
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedService, setExpandedService] = useState<string | null>(null);
+  const heroAnimation = useScrollAnimation();
+  const servicesAnimation = useScrollAnimation();
+  const processAnimation = useScrollAnimation();
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -99,17 +127,27 @@ const Services: React.FC = () => {
   };
 
   return (
-    <div className="pt-20 sm:pt-24 min-h-screen">
+    <div className="pt-20 min-h-screen bg-cream dark:bg-background-dark">
       {/* Intro Header */}
-      <section className="relative py-12 sm:py-16 md:py-24 px-4 sm:px-6 lg:px-8 border-b border-gray-200 dark:border-white/5 bg-surface-light dark:bg-background-dark overflow-hidden">
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-primary/5 hidden lg:block -skew-x-12 transform translate-x-20"></div>
-        <div className="max-w-7xl mx-auto relative z-10">
+      <section className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        {/* Decorative elements */}
+        <div className="absolute top-20 right-20 w-48 h-48 border border-primary/20 rounded-full animate-float hidden lg:block" />
+        <div className="absolute bottom-10 left-10 w-32 h-32 border border-accent/20 rounded-full animate-float-delayed hidden lg:block" />
+        
+        <div 
+          ref={heroAnimation.ref}
+          className={`max-w-7xl mx-auto relative z-10 transition-all duration-1000 ${heroAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
           <div className="max-w-3xl">
-            <span className="text-primary font-bold uppercase tracking-wider sm:tracking-widest text-[10px] sm:text-xs mb-3 sm:mb-4 block">Our Expertise</span>
-            <h1 className="font-body font-light text-2xl sm:text-3xl md:text-4xl lg:text-6xl text-background-dark dark:text-white tracking-[0.1em] sm:tracking-[0.15em] md:tracking-[0.2em] uppercase mb-4 sm:mb-6 md:mb-8 leading-tight">
-              CRAFTING VISIONS INTO <span className="text-primary">REALITY</span>
+            <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-6">
+              Our Expertise
+            </span>
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal dark:text-cream mb-6 leading-[1.1]">
+              Crafting Visions
+              <br />
+              into <span className="text-primary">Reality</span>
             </h1>
-            <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-300 font-serif leading-relaxed">
+            <p className="text-lg sm:text-xl text-charcoal/70 dark:text-cream/70 leading-relaxed max-w-2xl">
               At CreateX Architects, we offer a comprehensive suite of architectural and construction services tailored to bring your boldest dreams to life.
             </p>
           </div>
@@ -117,48 +155,59 @@ const Services: React.FC = () => {
       </section>
 
       {/* Services Grid */}
-      <section className="py-12 sm:py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-background-light dark:bg-background-dark">
-        <div className="max-w-7xl mx-auto">
+      <section className="py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-surface-dark">
+        <div 
+          ref={servicesAnimation.ref}
+          className={`max-w-7xl mx-auto transition-all duration-1000 ${servicesAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
           {loading ? (
-             <div className="flex justify-center py-12 sm:py-20">
-              <span className="material-icons animate-spin text-primary text-4xl sm:text-5xl">architecture</span>
+            <div className="flex justify-center py-20">
+              <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
             </div>
           ) : (
-            <div className="space-y-4 sm:space-y-6">
-              {services.map((s) => {
+            <div className="space-y-6">
+              {services.map((s, idx) => {
                 const details = serviceDetails[s.title];
                 const isExpanded = expandedService === s.title;
                 
                 return (
-                  <div key={s.id} className="group relative bg-white dark:bg-surface-dark border border-gray-100 dark:border-white/5 shadow-sm hover:shadow-xl transition-all duration-500 overflow-hidden">
-                    {/* Top accent bar */}
-                    <div className="absolute top-0 left-0 w-full h-1 bg-primary transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+                  <div 
+                    key={s.id} 
+                    className={`group relative bg-cream dark:bg-background-dark rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-500 ${servicesAnimation.isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}
+                    style={{ animationDelay: `${idx * 100}ms` }}
+                  >
+                    {/* Hover accent - left side */}
+                    <div className="absolute top-0 left-0 w-1 h-full bg-primary transform scale-y-0 group-hover:scale-y-100 transition-transform duration-500 origin-top"></div>
+                    {/* Hover accent - top side */}
+                    <div className="absolute top-0 left-0 h-1 w-full bg-primary transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
                     
                     {/* Main Card Content */}
-                    <div className="p-8 md:p-12">
+                    <div className="p-8 md:p-10">
                       <div className="flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-10">
                         {/* Icon */}
-                        <div className="flex-shrink-0 text-primary opacity-80 group-hover:opacity-100 transition-opacity">
-                          <span className="material-symbols-outlined text-5xl md:text-6xl font-light">{s.icon}</span>
+                        <div className="flex-shrink-0">
+                          <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center group-hover:bg-primary group-hover:scale-110 transition-all duration-300">
+                            <span className="material-symbols-outlined text-3xl text-primary group-hover:text-white transition-colors">{s.icon}</span>
+                          </div>
                         </div>
                         
                         {/* Content */}
                         <div className="flex-grow">
-                          <h3 className="font-display text-2xl md:text-3xl text-background-dark dark:text-white mb-3 group-hover:text-primary transition-colors">{s.title}</h3>
+                          <h3 className="font-display text-2xl md:text-3xl text-charcoal dark:text-cream mb-3 group-hover:text-primary transition-colors">{s.title}</h3>
                           {details && (
-                            <p className="text-primary/80 dark:text-primary/70 font-serif italic text-lg mb-3">{details.tagline}</p>
+                            <p className="text-accent font-serif italic text-lg mb-3">{details.tagline}</p>
                           )}
-                          <p className="text-gray-600 dark:text-gray-400 text-base leading-relaxed mb-6">
+                          <p className="text-charcoal/60 dark:text-cream/60 leading-relaxed mb-6">
                             {s.description}
                           </p>
                           
                           {details && (
                             <button 
                               onClick={() => toggleExpand(s.title)}
-                              className="inline-flex items-center text-xs font-bold uppercase tracking-widest text-background-dark dark:text-white hover:text-primary transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-dark transition-colors cursor-pointer"
                             >
                               {isExpanded ? 'Show Less' : 'Learn More'} 
-                              <span className={`material-icons text-sm ml-2 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}>
+                              <span className={`material-icons text-sm transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}>
                                 expand_more
                               </span>
                             </button>
@@ -170,36 +219,36 @@ const Services: React.FC = () => {
                     {/* Expanded Details Section */}
                     {details && (
                       <div className={`overflow-hidden transition-all duration-500 ease-in-out ${isExpanded ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'}`}>
-                        <div className="border-t border-gray-100 dark:border-white/5 bg-gray-50/50 dark:bg-background-dark/50">
-                          <div className="p-8 md:p-12 pt-8">
+                        <div className="border-t border-charcoal/5 dark:border-cream/5 bg-white dark:bg-surface-dark">
+                          <div className="p-8 md:p-10">
                             {/* Description */}
-                            <p className="text-gray-600 dark:text-gray-300 text-base md:text-lg leading-relaxed mb-10 max-w-4xl">
+                            <p className="text-charcoal/70 dark:text-cream/70 leading-relaxed mb-10 max-w-4xl">
                               {details.description}
                             </p>
                             
                             {/* Features Grid */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                              {details.features.map((feature, idx) => (
-                                <div key={idx} className="flex items-start gap-4 p-5 bg-white dark:bg-surface-dark rounded-xl border border-gray-100 dark:border-white/5 hover:border-primary/30 transition-colors group/feature">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {details.features.map((feature, featureIdx) => (
+                                <div key={featureIdx} className="flex items-start gap-4 p-5 bg-cream dark:bg-background-dark rounded-xl group/feature hover:shadow-md transition-all">
                                   <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                                     <span className="material-icons text-primary text-lg">check</span>
                                   </div>
                                   <div>
-                                    <h4 className="font-display text-lg text-background-dark dark:text-white mb-1 group-hover/feature:text-primary transition-colors">{feature.title}</h4>
-                                    <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">{feature.text}</p>
+                                    <h4 className="font-display text-lg text-charcoal dark:text-cream mb-1 group-hover/feature:text-primary transition-colors">{feature.title}</h4>
+                                    <p className="text-charcoal/60 dark:text-cream/60 text-sm leading-relaxed">{feature.text}</p>
                                   </div>
                                 </div>
                               ))}
                             </div>
                             
                             {/* CTA Button */}
-                            <div className="mt-10 pt-6 border-t border-gray-100 dark:border-white/5">
+                            <div className="mt-10 pt-6 border-t border-charcoal/5 dark:border-cream/5">
                               <Link 
                                 to="/contact" 
-                                className="inline-flex items-center px-8 py-4 bg-primary text-background-dark font-bold uppercase tracking-widest text-xs hover:bg-primary/90 transition-all duration-300 shadow-lg hover:shadow-xl"
+                                className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white font-medium rounded-full hover:bg-primary-dark hover:shadow-lg transition-all duration-300"
                               >
                                 Get Started with {s.title}
-                                <span className="material-icons text-sm ml-3">arrow_forward</span>
+                                <span className="material-icons text-sm">arrow_forward</span>
                               </Link>
                             </div>
                           </div>
@@ -215,38 +264,49 @@ const Services: React.FC = () => {
       </section>
 
       {/* Process Section */}
-      <section id="process" className="py-24 px-6 lg:px-8 bg-white dark:bg-background-dark border-t border-gray-100 dark:border-white/5 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
+      <section id="process" className="py-20 sm:py-24 md:py-32 px-4 sm:px-6 lg:px-8 bg-cream dark:bg-background-dark relative overflow-hidden">
+        <div 
+          ref={processAnimation.ref}
+          className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 transition-all duration-1000 ${processAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
           <div className="lg:col-span-4 h-fit lg:sticky lg:top-32 space-y-8">
             <div>
-              <span className="text-primary font-bold uppercase tracking-widest text-xs mb-4 block">How We Work</span>
-              <h2 className="font-display text-4xl md:text-5xl text-background-dark dark:text-white leading-tight">
-                The Create<span className="text-primary italic">X</span> Process
+              <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-4">
+                How We Work
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-charcoal dark:text-cream leading-tight">
+                The Create<span className="text-primary">X</span> Process
               </h2>
             </div>
-            <p className="text-gray-600 dark:text-gray-300 font-light text-lg leading-relaxed">
+            <p className="text-charcoal/70 dark:text-cream/70 leading-relaxed">
               Our methodology is rooted in collaboration and precision. We guide you through every phase with transparency and expert insight.
             </p>
-            <div className="pt-4">
-              <Link to="/contact" className="inline-block px-10 py-4 border border-background-dark dark:border-primary/50 text-background-dark dark:text-white font-bold uppercase tracking-widest text-xs hover:bg-background-dark hover:text-white dark:hover:bg-primary dark:hover:text-background-dark transition-all duration-300">
-                Start Your Project
-              </Link>
-            </div>
+            <Link 
+              to="/contact" 
+              className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white font-medium rounded-full hover:bg-primary-dark hover:shadow-lg transition-all duration-300"
+            >
+              Start Your Project
+              <span className="material-icons text-sm">arrow_forward</span>
+            </Link>
           </div>
 
-          <div className="lg:col-span-8 space-y-12 md:space-y-16">
+          <div className="lg:col-span-8 space-y-6">
             {[
-              { num: '01', title: 'Consultation & Concept', text: 'We begin by listening. Understanding your needs, budget, and site constraints is crucial to forming the initial design concept.' },
-              { num: '02', title: 'Design Development', text: 'Refining the concept into detailed plans, selecting premium materials, and integrating advanced engineering systems.' },
-              { num: '03', title: 'Construction & Execution', text: 'Managing the build process with rigorous oversight to ensure the final result matches your vision.' },
+              { num: '01', title: 'Consultation & Concept', text: 'We begin by listening. Understanding your needs, budget, and site constraints is crucial to forming the initial design concept.', icon: 'chat' },
+              { num: '02', title: 'Design Development', text: 'Refining the concept into detailed plans, selecting premium materials, and integrating advanced engineering systems.', icon: 'draw' },
+              { num: '03', title: 'Construction & Execution', text: 'Managing the build process with rigorous oversight to ensure the final result matches your vision.', icon: 'construction' },
             ].map((p, i) => (
-              <div key={i} className="flex flex-col md:flex-row gap-6 md:gap-10 group bg-gray-50 dark:bg-surface-dark/30 p-8 md:p-10 rounded-2xl border border-transparent hover:border-primary/20 transition-all duration-500">
-                <div className="flex-shrink-0 w-16 h-16 md:w-20 md:h-20 flex items-center justify-center rounded-full border border-primary/20 bg-primary/5 text-primary font-display font-bold text-2xl md:text-3xl group-hover:bg-primary group-hover:text-background-dark transition-all duration-500 shadow-lg">
+              <div 
+                key={i} 
+                className={`group flex flex-col md:flex-row gap-6 md:gap-8 bg-white dark:bg-surface-dark p-8 rounded-2xl hover:shadow-xl transition-all duration-500 ${processAnimation.isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}
+                style={{ animationDelay: `${i * 150}ms` }}
+              >
+                <div className="flex-shrink-0 w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-display font-bold text-xl group-hover:bg-primary group-hover:text-white transition-all duration-300">
                   {p.num}
                 </div>
                 <div className="flex-grow">
-                  <h4 className="font-display text-2xl md:text-3xl text-background-dark dark:text-white mb-4 group-hover:text-primary transition-colors">{p.title}</h4>
-                  <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-base md:text-lg font-light">{p.text}</p>
+                  <h4 className="font-display text-xl md:text-2xl text-charcoal dark:text-cream mb-3 group-hover:text-primary transition-colors">{p.title}</h4>
+                  <p className="text-charcoal/60 dark:text-cream/60 leading-relaxed">{p.text}</p>
                 </div>
               </div>
             ))}

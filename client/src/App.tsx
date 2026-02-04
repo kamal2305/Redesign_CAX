@@ -21,10 +21,15 @@ const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 
 // Loading component
 const PageLoader: React.FC = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background-light dark:bg-background-dark">
+  <div className="min-h-screen flex items-center justify-center bg-cream dark:bg-background-dark">
     <div className="text-center">
-      <span className="material-icons text-5xl text-primary animate-spin">architecture</span>
-      <p className="mt-4 text-gray-600 dark:text-gray-400 font-display text-sm uppercase tracking-widest">Loading...</p>
+      <div className="relative">
+        <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-8 h-8 bg-primary/10 rounded-full animate-pulse"></div>
+        </div>
+      </div>
+      <p className="mt-6 text-charcoal/60 dark:text-cream/60 text-sm font-medium">Loading...</p>
     </div>
   </div>
 );

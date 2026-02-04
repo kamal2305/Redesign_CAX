@@ -1,5 +1,30 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TeamMember } from '../types';
+
+// Custom hook for scroll animations
+const useScrollAnimation = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (ref.current) {
+      observer.observe(ref.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, isVisible };
+};
 
 // Keywords to highlight in team bios
 const HIGHLIGHT_KEYWORDS = [
@@ -58,6 +83,10 @@ const About: React.FC = () => {
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
+  const heroAnimation = useScrollAnimation();
+  const legacyAnimation = useScrollAnimation();
+  const teamAnimation = useScrollAnimation();
+  const valuesAnimation = useScrollAnimation();
 
   useEffect(() => {
     const fetchTeam = async () => {
@@ -80,143 +109,196 @@ const About: React.FC = () => {
 
 
   return (
-    <div className="pt-24 min-h-screen">
+    <div className="pt-20 min-h-screen bg-cream dark:bg-background-dark">
       {/* Hero Header */}
-      <section className="relative h-[50vh] sm:h-[55vh] md:h-[60vh] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <img
-            alt="Office"
-            className="w-full h-full object-cover"
-            src="https://picsum.photos/seed/office/1920/1080"
-          />
-          <div className="absolute inset-0 bg-background-dark/80 backdrop-blur-sm"></div>
-        </div>
-        <div className="relative z-10 text-center px-4 sm:px-6 max-w-4xl mx-auto">
-          <span className="block text-primary text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-3 sm:mb-4">Our Story</span>
-          <h1 className="font-body font-light text-2xl sm:text-3xl md:text-4xl lg:text-6xl text-white tracking-[0.1em] sm:tracking-[0.15em] md:tracking-[0.2em] uppercase mb-4 sm:mb-6">
-            DESIGNING THE <span className="text-primary">EXTRAORDINARY</span>
+      <section className="relative py-24 sm:py-32 md:py-40 flex items-center justify-center overflow-hidden">
+        {/* Decorative elements */}
+        <div className="absolute top-20 left-10 w-32 h-32 border border-primary/20 rounded-full animate-float" />
+        <div className="absolute bottom-20 right-10 w-48 h-48 border border-accent/20 rounded-full animate-float-delayed" />
+        <div className="absolute top-1/2 left-1/4 w-4 h-4 bg-primary/30 rounded-full animate-bounce-gentle" />
+        
+        <div 
+          ref={heroAnimation.ref}
+          className={`relative z-10 text-center px-4 sm:px-6 max-w-4xl mx-auto transition-all duration-1000 ${heroAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
+          <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-6 animate-fade-in-down">
+            Our Story
+          </span>
+          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal dark:text-cream mb-6 leading-[1.1]">
+            Designing the
+            <br />
+            <span className="text-primary">Extraordinary</span>
           </h1>
-          <p className="font-serif text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed px-2">
+          <p className="font-serif text-lg sm:text-xl text-charcoal/70 dark:text-cream/70 max-w-2xl mx-auto leading-relaxed">
             We don't just build structures; we craft environments that inspire, endure, and elevate the human experience.
           </p>
         </div>
       </section>
 
       {/* Legacy Section */}
-      <section className="py-12 sm:py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-12 lg:gap-20 items-center">
+      <section className="py-20 sm:py-24 md:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div 
+          ref={legacyAnimation.ref}
+          className={`grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center transition-all duration-1000 ${legacyAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
           <div>
-            <h2 className="font-body font-light text-2xl sm:text-3xl md:text-4xl text-gray-900 dark:text-white tracking-[0.1em] sm:tracking-[0.15em] uppercase mb-6 sm:mb-8">A LEGACY OF <br /><span className="text-primary">INNOVATION</span></h2>
-            <div className="space-y-4 sm:space-y-6 text-gray-600 dark:text-gray-300 leading-relaxed font-light text-base sm:text-lg">
+            <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-6">
+              Our Legacy
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-charcoal dark:text-cream mb-8 leading-[1.2]">
+              A Legacy of
+              <br />
+              <span className="text-primary">Innovation</span>
+            </h2>
+            <div className="space-y-6 text-charcoal/70 dark:text-cream/70 leading-relaxed">
               <p>Founded in 2024, CreateX Architects began with a simple yet ambitious vision: to bridge the gap between functional engineering and artistic expression.</p>
               <p>In our journey, we have evolved into a multidisciplinary firm known for our commitment to sustainable design and aesthetic precision.</p>
               <p>Our portfolio spans residential masterpieces, commercial landmarks, and cultural hubs. We believe that every line drawn on paper should translate into a meaningful interaction in the real world.</p>
             </div>
-            <div className="grid grid-cols-3 gap-4 sm:gap-8 mt-8 sm:mt-12 pt-8 sm:pt-12 border-t border-gray-200 dark:border-white/10">
-              <div>
-                <span className="block text-2xl sm:text-3xl md:text-4xl font-display text-primary font-bold">15+</span>
-                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-gray-500 mt-1">Projects</span>
+            <div className="grid grid-cols-3 gap-8 mt-12 pt-12 border-t border-charcoal/10 dark:border-cream/10">
+              <div className="text-center">
+                <span className="block text-3xl sm:text-4xl font-display font-bold text-primary">15+</span>
+                <span className="text-sm text-charcoal/60 dark:text-cream/60 mt-1">Projects</span>
               </div>
-              <div>
-                <span className="block text-2xl sm:text-3xl md:text-4xl font-display text-primary font-bold">1</span>
-                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-gray-500 mt-1">Year</span>
+              <div className="text-center">
+                <span className="block text-3xl sm:text-4xl font-display font-bold text-accent">1+</span>
+                <span className="text-sm text-charcoal/60 dark:text-cream/60 mt-1">Years</span>
               </div>
-              <div>
-                <span className="block text-2xl sm:text-3xl md:text-4xl font-display text-primary font-bold">2+</span>
-                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-gray-500 mt-1">Awards</span>
+              <div className="text-center">
+                <span className="block text-3xl sm:text-4xl font-display font-bold text-primary">2+</span>
+                <span className="text-sm text-charcoal/60 dark:text-cream/60 mt-1">Awards</span>
               </div>
             </div>
           </div>
-          <div className="relative aspect-square bg-surface-dark rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center p-12">
-            <div className="absolute inset-0 bg-gradient-to-br from-surface-dark via-background-dark to-surface-dark opacity-100"></div>
-            <div className="relative z-10 text-center p-10 border border-primary/20 bg-background-dark/50 backdrop-blur-md">
-              <span className="material-icons text-7xl text-primary mb-6">architecture</span>
-              <p className="font-serif italic text-white text-2xl leading-relaxed">
-                "Architecture is a visual art, and the buildings speak for themselves."
-              </p>
+          <div className="relative">
+            <div className="relative aspect-square bg-sand dark:bg-surface-dark rounded-3xl overflow-hidden">
+              {/* Decorative blobs */}
+              <div className="absolute inset-0 bg-primary/5 blob transform -rotate-12" />
+              <div className="absolute inset-8 bg-white/50 dark:bg-surface-dark/50 rounded-2xl flex items-center justify-center p-12">
+                <div className="text-center">
+                  <span className="material-icons text-7xl text-primary mb-6">architecture</span>
+                  <p className="font-serif italic text-charcoal dark:text-cream text-xl sm:text-2xl leading-relaxed">
+                    "Architecture is a visual art, and the buildings speak for themselves."
+                  </p>
+                </div>
+              </div>
+            </div>
+            {/* Floating card */}
+            <div className="absolute -bottom-6 -left-6 bg-white dark:bg-surface-dark p-5 rounded-2xl shadow-xl animate-float">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                  <span className="material-icons text-primary">verified</span>
+                </div>
+                <div>
+                  <p className="font-medium text-charcoal dark:text-cream">Award Winning</p>
+                  <p className="text-xs text-charcoal/60 dark:text-cream/60">Design Excellence</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Team Section */}
-      <section className="py-24 px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-16">
-          <div>
-            <span className="text-primary text-xs font-bold uppercase tracking-widest">The Minds</span>
-            <h2 className="text-4xl font-display text-gray-900 dark:text-white mt-2">Meet the Team</h2>
+      <section className="py-20 sm:py-24 md:py-32 px-4 sm:px-6 lg:px-8 bg-white dark:bg-surface-dark">
+        <div 
+          ref={teamAnimation.ref}
+          className={`max-w-7xl mx-auto transition-all duration-1000 ${teamAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
+            <div>
+              <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-4">
+                The Minds
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-charcoal dark:text-cream">
+                Meet the <span className="text-primary">Team</span>
+              </h2>
+            </div>
+            <p className="text-charcoal/60 dark:text-cream/60 max-w-md md:text-right">
+              Our diverse team of experts brings together decades of combined experience in architecture, design, and engineering.
+            </p>
           </div>
-          <p className="text-gray-500 dark:text-gray-400 mt-4 md:mt-0 max-w-md text-right">
-            Our diverse team of experts brings together decades of combined experience in architecture, design, and engineering.
-          </p>
-        </div>
-        {loading ? (
-          <div className="flex justify-center">
-            <span className="material-icons animate-spin text-primary text-4xl">architecture</span>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-            {team.map((member) => (
-              <div
-                key={member.id}
-                className="group cursor-pointer"
-                onClick={() => setSelectedMember(member)}
-              >
-                <div className="relative aspect-[3/4] bg-gray-100 dark:bg-white/5 mb-6 overflow-hidden rounded-sm border border-transparent dark:border-white/5 group-hover:border-primary/30 transition-all">
-                  <img
-                    src={member.imageUrl}
-                    alt={member.name}
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background-dark/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6">
-                    <span className="text-primary text-xs font-bold uppercase tracking-widest mb-2">View Profile</span>
-                    {member.specializations && member.specializations.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {member.specializations.slice(0, 2).map((spec, idx) => (
-                          <span key={idx} className="text-[10px] bg-white/10 text-white px-2 py-1 rounded">
-                            {spec}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+          {loading ? (
+            <div className="flex justify-center py-16">
+              <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {team.map((member, idx) => (
+                <div
+                  key={member.id}
+                  className={`group cursor-pointer ${teamAnimation.isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}
+                  style={{ animationDelay: `${idx * 100}ms` }}
+                  onClick={() => setSelectedMember(member)}
+                >
+                  <div className="relative aspect-[3/4] bg-sand dark:bg-background-dark mb-6 overflow-hidden rounded-2xl group-hover:shadow-xl transition-all duration-500">
+                    <img
+                      src={member.imageUrl}
+                      alt={member.name}
+                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                      <span className="text-primary text-xs font-medium uppercase tracking-wider mb-2 flex items-center gap-2">
+                        <span className="material-icons text-sm">person</span>
+                        View Profile
+                      </span>
+                      {member.specializations && member.specializations.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mt-2">
+                          {member.specializations.slice(0, 2).map((spec, specIdx) => (
+                            <span key={specIdx} className="text-[10px] bg-white/20 text-white px-2 py-1 rounded-full">
+                              {spec}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
+                  <h3 className="font-display text-xl text-charcoal dark:text-cream group-hover:text-primary transition-colors">{member.name}</h3>
+                  <p className="text-sm text-primary mt-1">{member.role}</p>
+                  {member.experience && (
+                    <p className="text-xs text-charcoal/50 dark:text-cream/50 mt-2">{member.experience} experience</p>
+                  )}
                 </div>
-                <h3 className="text-xl font-display font-medium text-gray-900 dark:text-white group-hover:text-primary transition-colors">{member.name}</h3>
-                <p className="text-sm text-primary uppercase tracking-widest mt-1">{member.role}</p>
-                {member.experience && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{member.experience} experience</p>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Values Section */}
-      <section className="py-24 px-6 lg:px-8 bg-surface-light dark:bg-surface-dark">
-        <div className="max-w-7xl mx-auto">
+      <section className="py-20 sm:py-24 md:py-32 px-4 sm:px-6 lg:px-8 bg-cream dark:bg-background-dark">
+        <div 
+          ref={valuesAnimation.ref}
+          className={`max-w-7xl mx-auto transition-all duration-1000 ${valuesAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
           <div className="text-center mb-16">
-            <span className="text-primary text-xs font-bold uppercase tracking-widest">Our Approach</span>
-            <h2 className="text-4xl font-display text-gray-900 dark:text-white mt-2">Core Values</h2>
+            <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-4">
+              Our Approach
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-charcoal dark:text-cream">
+              Core <span className="text-primary">Values</span>
+            </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-            <div className="text-center p-8">
-              <span className="material-icons text-5xl text-primary mb-6">eco</span>
-              <h3 className="font-display text-2xl text-gray-900 dark:text-white mb-4">Sustainability</h3>
-              <p className="text-gray-600 dark:text-gray-400">Every project we undertake prioritizes environmental responsibility and long-term ecological impact.</p>
-            </div>
-            <div className="text-center p-8">
-              <span className="material-icons text-5xl text-primary mb-6">auto_awesome</span>
-              <h3 className="font-display text-2xl text-gray-900 dark:text-white mb-4">Innovation</h3>
-              <p className="text-gray-600 dark:text-gray-400">We embrace cutting-edge technology and creative thinking to push the boundaries of what's possible.</p>
-            </div>
-            <div className="text-center p-8">
-              <span className="material-icons text-5xl text-primary mb-6">handshake</span>
-              <h3 className="font-display text-2xl text-gray-900 dark:text-white mb-4">Collaboration</h3>
-              <p className="text-gray-600 dark:text-gray-400">Our client partnerships are built on transparency, communication, and shared vision for success.</p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              { icon: 'eco', title: 'Sustainability', desc: 'Every project we undertake prioritizes environmental responsibility and long-term ecological impact.' },
+              { icon: 'auto_awesome', title: 'Innovation', desc: 'We embrace cutting-edge technology and creative thinking to push the boundaries of what\'s possible.' },
+              { icon: 'handshake', title: 'Collaboration', desc: 'Our client partnerships are built on transparency, communication, and shared vision for success.' },
+            ].map((value, idx) => (
+              <div 
+                key={idx} 
+                className={`group text-center p-8 bg-white dark:bg-surface-dark rounded-2xl hover:shadow-xl transition-all duration-500 ${valuesAnimation.isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}
+                style={{ animationDelay: `${idx * 150}ms` }}
+              >
+                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-primary group-hover:scale-110 transition-all duration-300">
+                  <span className="material-icons text-3xl text-primary group-hover:text-white transition-colors">{value.icon}</span>
+                </div>
+                <h3 className="font-display text-xl text-charcoal dark:text-cream mb-4 group-hover:text-primary transition-colors">{value.title}</h3>
+                <p className="text-charcoal/60 dark:text-cream/60 leading-relaxed">{value.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -224,56 +306,61 @@ const About: React.FC = () => {
       {/* Team Member Modal */}
       {selectedMember && (
         <div
-          className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-charcoal/90 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setSelectedMember(null)}
         >
           <div
-            className="bg-white dark:bg-surface-dark max-w-4xl w-full rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row"
+            className="bg-cream dark:bg-surface-dark max-w-4xl w-full rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row animate-scale-in"
             onClick={e => e.stopPropagation()}
           >
-            <div className="md:w-1/2 aspect-square md:aspect-auto">
+            <div className="md:w-1/2 aspect-square md:aspect-auto relative">
               <img
                 src={selectedMember.imageUrl}
                 alt={selectedMember.name}
                 className="w-full h-full object-cover"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/50 to-transparent md:hidden" />
             </div>
             <div className="md:w-1/2 p-8 md:p-12 relative">
               <button
                 onClick={() => setSelectedMember(null)}
-                className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors"
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-charcoal/10 flex items-center justify-center text-charcoal/60 hover:bg-primary hover:text-white transition-all"
               >
                 <span className="material-icons">close</span>
               </button>
 
-              <span className="text-primary text-xs font-bold uppercase tracking-widest">{selectedMember.role}</span>
-              <h2 className="font-display text-3xl text-gray-900 dark:text-white mt-2 mb-4">{selectedMember.name}</h2>
+              <span className="inline-block px-3 py-1 bg-primary/10 rounded-full text-xs font-medium text-primary mb-4">{selectedMember.role}</span>
+              <h2 className="font-display text-3xl text-charcoal dark:text-cream mb-4">{selectedMember.name}</h2>
 
               {selectedMember.bio && (
-                <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">{highlightKeywords(selectedMember.bio)}</p>
+                <p className="text-charcoal/70 dark:text-cream/70 mb-6 leading-relaxed">{highlightKeywords(selectedMember.bio)}</p>
               )}
 
-              <div className="space-y-4 mb-6">
+              <div className="space-y-3 mb-6">
                 {selectedMember.experience && (
                   <div className="flex items-center gap-3">
-                    <span className="material-icons text-primary text-lg">work</span>
-                    <span className="text-gray-600 dark:text-gray-300">{selectedMember.experience} experience</span>
+                    <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                      <span className="material-icons text-primary text-sm">work</span>
+                    </div>
+                    <span className="text-charcoal/70 dark:text-cream/70">{selectedMember.experience} experience</span>
                   </div>
                 )}
                 {selectedMember.education && (
                   <div className="flex items-center gap-3">
-                    <span className="material-icons text-primary text-lg">school</span>
-                    <span className="text-gray-600 dark:text-gray-300">{selectedMember.education}</span>
+                    <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                      <span className="material-icons text-primary text-sm">school</span>
+                    </div>
+                    <span className="text-charcoal/70 dark:text-cream/70">{selectedMember.education}</span>
                   </div>
                 )}
               </div>
 
               {selectedMember.specializations && selectedMember.specializations.length > 0 && (
                 <div className="mb-6">
-                  <h4 className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-3">Specializations</h4>
+                  <h4 className="text-xs font-medium uppercase tracking-wider text-charcoal/50 dark:text-cream/50 mb-3">Specializations</h4>
                   <div className="flex flex-wrap gap-2">
                     {selectedMember.specializations.map((spec, idx) => (
-                      <span key={idx} className="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full">
+                      <span key={idx} className="text-xs bg-primary/10 text-primary px-3 py-1.5 rounded-full">
                         {spec}
                       </span>
                     ))}
@@ -281,13 +368,13 @@ const About: React.FC = () => {
                 </div>
               )}
 
-              <div className="flex gap-4 pt-4 border-t border-gray-100 dark:border-white/10">
+              <div className="flex gap-3 pt-6 border-t border-charcoal/10 dark:border-cream/10">
                 {selectedMember.email && (
                   <a
                     href={`mailto:${selectedMember.email}`}
-                    className="flex items-center gap-2 text-gray-500 hover:text-primary transition-colors"
+                    className="w-10 h-10 rounded-full bg-charcoal/10 flex items-center justify-center text-charcoal/60 hover:bg-primary hover:text-white transition-all"
                   >
-                    <span className="material-icons">email</span>
+                    <span className="material-icons text-lg">email</span>
                   </a>
                 )}
                 {selectedMember.linkedin && (
@@ -295,9 +382,9 @@ const About: React.FC = () => {
                     href={selectedMember.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-gray-500 hover:text-primary transition-colors"
+                    className="w-10 h-10 rounded-full bg-charcoal/10 flex items-center justify-center text-charcoal/60 hover:bg-primary hover:text-white transition-all"
                   >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
                     </svg>
                   </a>
@@ -307,9 +394,9 @@ const About: React.FC = () => {
                     href={selectedMember.twitter}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-gray-500 hover:text-primary transition-colors"
+                    className="w-10 h-10 rounded-full bg-charcoal/10 flex items-center justify-center text-charcoal/60 hover:bg-primary hover:text-white transition-all"
                   >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                     </svg>
                   </a>

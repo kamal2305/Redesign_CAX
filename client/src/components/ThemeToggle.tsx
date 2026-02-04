@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 
 const ThemeToggle: React.FC = () => {
   const [isDark, setIsDark] = useState(() => {
-    // Load saved theme or default to dark
+    // Load saved theme or default to light for this design
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('theme');
       if (saved) {
@@ -11,7 +11,7 @@ const ThemeToggle: React.FC = () => {
       // Check system preference
       return window.matchMedia('(prefers-color-scheme: dark)').matches;
     }
-    return true;
+    return false;
   });
 
   useEffect(() => {
@@ -28,11 +28,11 @@ const ThemeToggle: React.FC = () => {
   return (
     <button
       onClick={() => setIsDark(!isDark)}
-      className="fixed bottom-6 right-6 z-50 p-3 rounded-full bg-white dark:bg-surface-dark text-background-dark dark:text-primary shadow-xl hover:shadow-2xl transition-all border border-gray-200 dark:border-white/10 group active:scale-90"
+      className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-white dark:bg-surface-dark text-charcoal dark:text-cream shadow-lg hover:shadow-xl hover:scale-110 transition-all border border-charcoal/10 dark:border-cream/10 flex items-center justify-center group active:scale-95"
       aria-label="Toggle theme"
     >
-      <span className="material-icons dark:hidden group-hover:rotate-45 transition-transform">dark_mode</span>
-      <span className="material-icons hidden dark:block group-hover:rotate-45 transition-transform">light_mode</span>
+      <span className="material-icons dark:hidden text-xl group-hover:rotate-12 transition-transform">dark_mode</span>
+      <span className="material-icons hidden dark:block text-xl group-hover:rotate-12 transition-transform text-accent">light_mode</span>
     </button>
   );
 };

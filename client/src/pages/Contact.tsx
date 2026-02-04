@@ -1,5 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { COMPANY_INFO, INQUIRY_TYPES } from '../config';
+
+// Custom hook for scroll animations
+const useScrollAnimation = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (ref.current) {
+      observer.observe(ref.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, isVisible };
+};
 
 const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -12,6 +37,8 @@ const Contact: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const heroAnimation = useScrollAnimation();
+  const formAnimation = useScrollAnimation();
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -75,97 +102,97 @@ const Contact: React.FC = () => {
   };
 
   return (
-    <div className="pt-24 min-h-screen relative">
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <img 
-          alt="Abstract Architecture" 
-          className="w-full h-full object-cover opacity-10 dark:opacity-5" 
-          src="https://picsum.photos/seed/contact/1920/1080" 
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-background-light/95 via-background-light/80 to-background-light/95 dark:from-background-dark/95 dark:via-background-dark/80 dark:to-background-dark/95"></div>
-      </div>
+    <div className="pt-20 min-h-screen bg-cream dark:bg-background-dark relative overflow-hidden">
+      {/* Decorative elements */}
+      <div className="absolute top-40 right-10 w-48 h-48 border border-primary/20 rounded-full animate-float hidden lg:block" />
+      <div className="absolute bottom-40 left-10 w-32 h-32 border border-accent/20 rounded-full animate-float-delayed hidden lg:block" />
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-12 py-12 sm:py-16 md:py-20">
-        <div className="mb-12 sm:mb-16 md:mb-24 text-center md:text-left">
-          <h1 className="font-body font-light text-2xl sm:text-3xl md:text-4xl lg:text-6xl text-background-dark dark:text-white tracking-[0.1em] sm:tracking-[0.15em] md:tracking-[0.2em] uppercase mb-4 sm:mb-6">
-            LET'S START <br/> <span className="text-primary">CREATING</span>
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-24">
+        {/* Header */}
+        <div 
+          ref={heroAnimation.ref}
+          className={`mb-16 sm:mb-20 text-center md:text-left transition-all duration-1000 ${heroAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
+          <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-6">
+            Get in Touch
+          </span>
+          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal dark:text-cream mb-6 leading-[1.1]">
+            Let's Start
+            <br />
+            <span className="text-primary">Creating</span>
           </h1>
-          <p className="font-serif text-base sm:text-lg md:text-xl lg:text-2xl text-gray-600 dark:text-gray-400 max-w-2xl italic mx-auto md:mx-0">
+          <p className="font-serif text-lg sm:text-xl text-charcoal/70 dark:text-cream/70 max-w-2xl italic mx-auto md:mx-0">
             Ready to bring your vision to life? Contact our team for consultations or project inquiries.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 xl:gap-24 items-start">
+        <div 
+          ref={formAnimation.ref}
+          className={`grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-start transition-all duration-1000 ${formAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
           {/* Info Side */}
-          <div className="lg:col-span-5 space-y-8 sm:space-y-10 md:space-y-12">
-            <div className="space-y-6 sm:space-y-8 md:space-y-10">
-              <div className="flex group">
-                <div className="flex-shrink-0 mr-4 sm:mr-6 md:mr-8 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
-                  <span className="material-icons text-xl sm:text-2xl md:text-3xl">location_on</span>
+          <div className="lg:col-span-5 space-y-8">
+            <div className="space-y-6">
+              {[
+                { icon: 'location_on', label: 'Our Studio', value: COMPANY_INFO.location.fullAddress, isLink: false },
+                { icon: 'email', label: 'Email Us', value: COMPANY_INFO.contact.email, isLink: true, href: `mailto:${COMPANY_INFO.contact.email}` },
+                { icon: 'call', label: 'Call Us', value: COMPANY_INFO.contact.phones.join(' / '), isLink: false },
+              ].map((item, idx) => (
+                <div 
+                  key={idx} 
+                  className={`group flex items-start gap-4 p-6 bg-white dark:bg-surface-dark rounded-2xl hover:shadow-lg transition-all duration-300 ${formAnimation.isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}
+                  style={{ animationDelay: `${idx * 100}ms` }}
+                >
+                  <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center group-hover:bg-primary group-hover:scale-110 transition-all duration-300">
+                    <span className="material-icons text-xl text-primary group-hover:text-white transition-colors">{item.icon}</span>
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-medium uppercase tracking-wider text-charcoal/50 dark:text-cream/50 mb-1">{item.label}</h3>
+                    {item.isLink ? (
+                      <a className="font-medium text-charcoal dark:text-cream hover:text-primary transition-colors break-all" href={item.href}>
+                        {item.value}
+                      </a>
+                    ) : (
+                      <p className="font-medium text-charcoal dark:text-cream">{item.value}</p>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">Our Studio</h3>
-                  <p className="font-display text-base sm:text-lg md:text-xl lg:text-2xl text-gray-800 dark:text-gray-200">
-                    {COMPANY_INFO.location.fullAddress}
-                  </p>
-                </div>
-              </div>
-              <div className="flex group">
-                <div className="flex-shrink-0 mr-4 sm:mr-6 md:mr-8 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
-                  <span className="material-icons text-xl sm:text-2xl md:text-3xl">email</span>
-                </div>
-                <div>
-                  <h3 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">Email Us</h3>
-                  <a className="font-serif text-base sm:text-lg md:text-xl lg:text-2xl text-gray-800 dark:text-gray-200 hover:text-primary transition-colors break-all" href={`mailto:${COMPANY_INFO.contact.email}`}>
-                    {COMPANY_INFO.contact.email}
-                  </a>
-                </div>
-              </div>
-              <div className="flex group">
-                <div className="flex-shrink-0 mr-4 sm:mr-6 md:mr-8 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 flex items-center justify-center rounded-full border border-primary/20 text-primary group-hover:bg-primary group-hover:text-background-dark transition-all duration-300">
-                  <span className="material-icons text-xl sm:text-2xl md:text-3xl">call</span>
-                </div>
-                <div>
-                  <h3 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">Call Us</h3>
-                  <p className="font-display text-base sm:text-lg md:text-xl text-gray-800 dark:text-gray-200">
-                    {COMPANY_INFO.contact.phones.map((phone, idx) => (
-                      <React.Fragment key={phone}>
-                        {phone}
-                        {idx < COMPANY_INFO.contact.phones.length - 1 && <><br/></>}
-                      </React.Fragment>
-                    ))}
-                  </p>
-                </div>
-              </div>
+              ))}
             </div>
 
-            {/* Map Placeholder */}
-            <div className="w-full h-48 sm:h-64 md:h-80 rounded-xl sm:rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10 relative grayscale hover:grayscale-0 transition-all duration-1000">
+            {/* Map */}
+            <div className="w-full h-64 sm:h-80 rounded-2xl overflow-hidden relative group">
               <iframe 
-                className="w-full h-full border-0"
+                className="w-full h-full border-0 grayscale group-hover:grayscale-0 transition-all duration-700"
                 src={COMPANY_INFO.mapEmbedUrl}
                 allowFullScreen={true} 
                 loading="lazy"
                 title={`${COMPANY_INFO.name} Location Map`}
               ></iframe>
+              <div className="absolute inset-0 pointer-events-none border-2 border-primary/20 rounded-2xl" />
             </div>
           </div>
 
           {/* Form Side */}
           <div className="lg:col-span-7">
-            <div className="bg-white dark:bg-surface-dark border border-gray-100 dark:border-white/5 p-6 sm:p-8 md:p-12 lg:p-16 rounded-xl sm:rounded-2xl md:rounded-3xl shadow-xl sm:shadow-2xl">
+            <div className="bg-white dark:bg-surface-dark p-8 sm:p-10 md:p-12 rounded-3xl shadow-xl">
+              <h2 className="font-display text-2xl text-charcoal dark:text-cream mb-8">Send us a message</h2>
+              
               {submitStatus.type && (
-                <div className={`mb-6 p-4 rounded-lg ${
+                <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 ${
                   submitStatus.type === 'success' 
-                    ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 border border-green-200 dark:border-green-800' 
-                    : 'bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300 border border-red-200 dark:border-red-800'
+                    ? 'bg-primary/10 text-primary' 
+                    : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
                 }`}>
+                  <span className="material-icons">{submitStatus.type === 'success' ? 'check_circle' : 'error'}</span>
                   {submitStatus.message}
                 </div>
               )}
-              <form className="space-y-10" onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                  <div className="relative group">
+              
+              <form className="space-y-6" onSubmit={handleSubmit}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label htmlFor="fname" className="block text-sm font-medium text-charcoal/70 dark:text-cream/70 mb-2">First Name</label>
                     <input 
                       type="text" 
                       id="fname"
@@ -177,13 +204,13 @@ const Contact: React.FC = () => {
                         if (errors.firstName) setErrors({ ...errors, firstName: '' });
                       }}
                       required
-                      className={`peer w-full bg-transparent border-0 border-b-2 ${errors.firstName ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white`}
-                      placeholder=" " 
+                      className={`w-full px-4 py-3 bg-cream dark:bg-background-dark rounded-xl border-2 ${errors.firstName ? 'border-red-500' : 'border-transparent'} focus:border-primary focus:ring-0 transition-all text-charcoal dark:text-cream`}
+                      placeholder="John"
                     />
-                    <label htmlFor="fname" className={`absolute left-3 -top-2 text-xs ${errors.firstName ? 'text-red-500' : 'text-primary'} uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs`}>First Name</label>
                     {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>}
                   </div>
-                  <div className="relative group">
+                  <div>
+                    <label htmlFor="lname" className="block text-sm font-medium text-charcoal/70 dark:text-cream/70 mb-2">Last Name</label>
                     <input 
                       type="text" 
                       id="lname"
@@ -195,14 +222,15 @@ const Contact: React.FC = () => {
                         if (errors.lastName) setErrors({ ...errors, lastName: '' });
                       }}
                       required
-                      className={`peer w-full bg-transparent border-0 border-b-2 ${errors.lastName ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white`}
-                      placeholder=" " 
+                      className={`w-full px-4 py-3 bg-cream dark:bg-background-dark rounded-xl border-2 ${errors.lastName ? 'border-red-500' : 'border-transparent'} focus:border-primary focus:ring-0 transition-all text-charcoal dark:text-cream`}
+                      placeholder="Doe"
                     />
-                    <label htmlFor="lname" className={`absolute left-3 -top-2 text-xs ${errors.lastName ? 'text-red-500' : 'text-primary'} uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs`}>Last Name</label>
                     {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>}
                   </div>
                 </div>
-                <div className="relative group">
+                
+                <div>
+                  <label htmlFor="email" className="block text-sm font-medium text-charcoal/70 dark:text-cream/70 mb-2">Email Address</label>
                   <input 
                     type="email" 
                     id="email"
@@ -214,49 +242,62 @@ const Contact: React.FC = () => {
                       if (errors.email) setErrors({ ...errors, email: '' });
                     }}
                     required
-                    className={`peer w-full bg-transparent border-0 border-b-2 ${errors.email ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg text-gray-800 dark:text-white`}
-                    placeholder=" " 
+                    className={`w-full px-4 py-3 bg-cream dark:bg-background-dark rounded-xl border-2 ${errors.email ? 'border-red-500' : 'border-transparent'} focus:border-primary focus:ring-0 transition-all text-charcoal dark:text-cream`}
+                    placeholder="john@example.com"
                   />
-                  <label htmlFor="email" className={`absolute left-3 -top-2 text-xs ${errors.email ? 'text-red-500' : 'text-primary'} uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs`}>Email Address</label>
                   {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
                 </div>
-                <div className="relative group">
+                
+                <div>
+                  <label htmlFor="inquiryType" className="block text-sm font-medium text-charcoal/70 dark:text-cream/70 mb-2">Inquiry Type</label>
                   <select 
                     id="inquiryType"
                     name="inquiryType"
                     value={formData.inquiryType}
                     onChange={(e) => setFormData({ ...formData, inquiryType: e.target.value })}
-                    className="w-full bg-transparent border-0 border-b-2 border-gray-200 dark:border-gray-700 focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 text-lg text-gray-500 dark:text-gray-300"
+                    className="w-full px-4 py-3 bg-cream dark:bg-background-dark rounded-xl border-2 border-transparent focus:border-primary focus:ring-0 transition-all text-charcoal dark:text-cream"
                   >
                     {INQUIRY_TYPES.map((type) => (
                       <option key={type} value={type}>{type}</option>
                     ))}
                   </select>
                 </div>
-                <div className="relative group">
+                
+                <div>
+                  <label htmlFor="msg" className="block text-sm font-medium text-charcoal/70 dark:text-cream/70 mb-2">Your Message</label>
                   <textarea 
                     id="msg"
                     name="message"
                     autoComplete="off"
-                    rows={4} 
+                    rows={5} 
                     value={formData.message}
                     onChange={(e) => {
                       setFormData({ ...formData, message: e.target.value });
                       if (errors.message) setErrors({ ...errors, message: '' });
                     }}
                     required
-                    className={`peer w-full bg-transparent border-0 border-b-2 ${errors.message ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} focus:border-primary dark:focus:border-primary focus:ring-0 transition-all p-3 pt-6 text-lg resize-none text-gray-800 dark:text-white`}
-                    placeholder=" "
+                    className={`w-full px-4 py-3 bg-cream dark:bg-background-dark rounded-xl border-2 ${errors.message ? 'border-red-500' : 'border-transparent'} focus:border-primary focus:ring-0 transition-all resize-none text-charcoal dark:text-cream`}
+                    placeholder="Tell us about your project..."
                   ></textarea>
-                  <label htmlFor="msg" className={`absolute left-3 -top-2 text-xs ${errors.message ? 'text-red-500' : 'text-primary'} uppercase tracking-widest font-bold transition-all peer-placeholder-shown:text-lg peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2 peer-focus:text-primary peer-focus:text-xs`}>Your Message</label>
                   {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
                 </div>
+                
                 <button 
                   type="submit" 
                   disabled={loading}
-                  className="w-full py-5 bg-background-dark dark:bg-primary text-white dark:text-background-dark font-bold uppercase tracking-widest text-sm hover:bg-gray-800 dark:hover:bg-white transition-all shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-4 bg-primary text-white font-medium rounded-xl hover:bg-primary-dark hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
-                  {loading ? 'Sending...' : 'Send Inquiry'}
+                  {loading ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      Send Inquiry
+                      <span className="material-icons text-lg">send</span>
+                    </>
+                  )}
                 </button>
               </form>
             </div>
