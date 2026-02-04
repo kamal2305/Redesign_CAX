@@ -211,49 +211,49 @@ export const PROJECTS: Project[] = [
 ];
 
 export const SERVICES: Service[] = [
-  { 
-    id: 's1', 
-    title: 'Architectural Design', 
+  {
+    id: 's1',
+    title: 'Architectural Design',
     description: 'Comprehensive design services ranging from residential homes to large-scale commercial complexes. We transform visions into functional, iconic structures.',
     icon: 'architecture',
     tagline: 'Transforming visions into functional, iconic structures.',
     features: ['Concept Development', 'Feasibility Studies', 'Sustainable Integration', 'BIM Modeling']
   },
-  { 
-    id: 's2', 
-    title: 'Construction Management', 
+  {
+    id: 's2',
+    title: 'Construction Management',
     description: 'Overseeing the entire construction process to ensure projects are delivered on time and within budget. We act as your advocate throughout the build.',
     icon: 'foundation',
     tagline: 'Delivering excellence through rigorous oversight.',
     features: ['Project Scheduling', 'Budget Oversight', 'Quality Control', 'Vendor Coordination']
   },
-  { 
-    id: 's3', 
-    title: 'Interior Design', 
+  {
+    id: 's3',
+    title: 'Interior Design',
     description: 'Creating cohesive interior environments that reflect the exterior architecture and enhance the user experience through thoughtful spatial planning.',
     icon: 'chair',
     tagline: 'Curating spaces that harmonize with architecture.',
     features: ['Spatial Planning', 'Material Selection', 'Custom Millwork', 'Lighting Design']
   },
-  { 
-    id: 's4', 
-    title: 'Urban Planning', 
+  {
+    id: 's4',
+    title: 'Urban Planning',
     description: 'Developing sustainable strategies for community growth, integrating landscape, transportation, and public infrastructure for resilient communities.',
     icon: 'landscape',
     tagline: 'Designing for community and connectivity.',
     features: ['Master Planning', 'Infrastructure Design', 'Public Space Design', 'Regulatory Compliance']
   },
-  { 
-    id: 's5', 
-    title: 'Renovation & Restoration', 
+  {
+    id: 's5',
+    title: 'Renovation & Restoration',
     description: 'Breathing new life into existing structures while preserving their historical integrity and upgrading to modern standards.',
     icon: 'handyman',
     tagline: 'Preserving history through modern innovation.',
     features: ['Structural Assessments', 'Adaptive Reuse', 'Historical Preservation', 'Energy Retrofitting']
   },
-  { 
-    id: 's6', 
-    title: '3D Visualization', 
+  {
+    id: 's6',
+    title: '3D Visualization',
     description: 'Cutting-edge rendering and VR walkthroughs that allow clients to experience their space before construction begins.',
     icon: 'model_training',
     tagline: 'Experience your project before construction.',
@@ -262,41 +262,41 @@ export const SERVICES: Service[] = [
 ];
 
 export const TEAM: TeamMember[] = [
-  { 
-    id: 't1', 
-    name: 'Arjun Mehta', 
+  {
+    id: 't1',
+    name: 'Ar. Hariharan. L',
     role: 'Principal Architect',
-    bio: 'With over 15 years of experience in sustainable architecture, Arjun leads our design philosophy with a focus on innovation and environmental responsibility.',
+    bio: 'A visionary Principal Architect who believes architecture extends beyond walls. Specializing in Landscape Architecture, he seamlessly integrates built environments with natural landscapes. At Createx Architects, he leads a dedicated team in delivering holistic design solutions that balance functionality with aesthetic excellence.',
     imageUrl: '/images/team/team-member-1.png',
-    specializations: ['Sustainable Design', 'Commercial Architecture', 'Urban Development'],
-    email: 'arjun@createxarchitects.com',
-    linkedin: 'https://linkedin.com/in/arjunmehta',
-    experience: '15+ years',
-    education: 'M.Arch, IIT Kharagpur'
+    specializations: ['Landscape'],
+    email: 'Hariharan142003@gmail.com',
+    linkedin: '',
+    experience: '03 years',
+    education: 'B.Arch, M.Arch (Landscape)'
   },
-  { 
-    id: 't2', 
-    name: 'Kavitha Nair', 
-    role: 'Design Director',
-    bio: 'Kavitha brings artistic vision and technical precision to every project, specializing in contemporary residential design and boutique hospitality spaces.',
+  {
+    id: 't2',
+    name: 'Ar. Balamurugan. L',
+    role: 'Architect',
+    bio: 'Specializes in crafting functional and innovative interior environments that seamlessly blend technical precision with creative vision. His expertise in CADD and interior architecture enables him to deliver spaces that prioritize both practicality and refined aesthetics.',
     imageUrl: '/images/team/team-member-2.png',
-    specializations: ['Residential Design', 'Hospitality', 'Interior Architecture'],
-    email: 'kavitha@createxarchitects.com',
-    linkedin: 'https://linkedin.com/in/kavithanair',
-    experience: '12 years',
-    education: 'M.Arch, CEPT University'
+    specializations: ['CADD', 'Interior'],
+    email: 'Balamurugan1672000@gmail.com',
+    linkedin: '',
+    experience: '',
+    education: 'D.M.E, B.Arch, M.I.A'
   },
-  { 
-    id: 't3', 
-    name: 'Vikram Rao', 
-    role: 'Lead Structural Engineer',
-    bio: 'Vikram ensures every design is structurally sound and buildable, with expertise in complex geometries and seismic-resistant construction.',
+  {
+    id: 't3',
+    name: 'Ar. Hemanath. S',
+    role: 'Architect',
+    bio: 'A dual-specialized architect with expertise in both architecture and landscape design. His human-centered approach focuses on creating holistic environments where built form and landscape integrate harmoniously. Committed to ecological sensitivity and long-term sustainability, he delivers site-responsive designs that are functional, aesthetically refined, and environmentally responsible.',
     imageUrl: '/images/team/team-member-3.png',
-    specializations: ['Structural Engineering', 'Seismic Design', 'High-Rise Construction'],
-    email: 'vikram@createxarchitects.com',
-    linkedin: 'https://linkedin.com/in/vikramrao',
-    experience: '10 years',
-    education: 'MS Structural Engineering, IIT Delhi'
+    specializations: ['3D Modeling', 'Landscape Planning'],
+    email: 'Hemanthsuresh87@gmail.com',
+    linkedin: '',
+    experience: '1 year',
+    education: 'B.Arch, M.Arch Landscape'
   },
-  
+
 ];

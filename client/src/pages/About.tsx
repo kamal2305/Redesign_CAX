@@ -1,6 +1,59 @@
 import React, { useState, useEffect } from 'react';
 import { TeamMember } from '../types';
 
+// Keywords to highlight in team bios
+const HIGHLIGHT_KEYWORDS = [
+  'Principal Architect',
+  'Landscape Architecture',
+  'Landscape',
+  'CADD',
+  'interior architecture',
+  'interior environments',
+  'landscape design',
+  'sustainability',
+  'holistic',
+  'human-centered',
+  '3D Modeling',
+  'Landscape Planning',
+  'Createx Architects',
+  'functionality',
+  'aesthetic excellence',
+];
+
+// Function to highlight keywords in text
+const highlightKeywords = (text: string): React.ReactNode => {
+  if (!text) return text;
+
+  const parts: { text: string; highlighted: boolean }[] = [];
+  let lastIndex = 0;
+
+  // Create a regex that matches any of the keywords (case-insensitive)
+  const regex = new RegExp(`(${HIGHLIGHT_KEYWORDS.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+
+  let match;
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push({ text: text.slice(lastIndex, match.index), highlighted: false });
+    }
+    parts.push({ text: match[0], highlighted: true });
+    lastIndex = regex.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push({ text: text.slice(lastIndex), highlighted: false });
+  }
+
+  if (parts.length === 0) return text;
+
+  return parts.map((part, idx) =>
+    part.highlighted ? (
+      <span key={idx} className="text-primary font-medium">{part.text}</span>
+    ) : (
+      <span key={idx}>{part.text}</span>
+    )
+  );
+};
+
 const About: React.FC = () => {
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,15 +78,16 @@ const About: React.FC = () => {
     fetchTeam();
   }, []);
 
+
   return (
     <div className="pt-24 min-h-screen">
       {/* Hero Header */}
       <section className="relative h-[50vh] sm:h-[55vh] md:h-[60vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <img 
-            alt="Office" 
-            className="w-full h-full object-cover" 
-            src="https://picsum.photos/seed/office/1920/1080" 
+          <img
+            alt="Office"
+            className="w-full h-full object-cover"
+            src="https://picsum.photos/seed/office/1920/1080"
           />
           <div className="absolute inset-0 bg-background-dark/80 backdrop-blur-sm"></div>
         </div>
@@ -52,7 +106,7 @@ const About: React.FC = () => {
       <section className="py-12 sm:py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-12 lg:gap-20 items-center">
           <div>
-            <h2 className="font-body font-light text-2xl sm:text-3xl md:text-4xl text-gray-900 dark:text-white tracking-[0.1em] sm:tracking-[0.15em] uppercase mb-6 sm:mb-8">A LEGACY OF <br/><span className="text-primary">INNOVATION</span></h2>
+            <h2 className="font-body font-light text-2xl sm:text-3xl md:text-4xl text-gray-900 dark:text-white tracking-[0.1em] sm:tracking-[0.15em] uppercase mb-6 sm:mb-8">A LEGACY OF <br /><span className="text-primary">INNOVATION</span></h2>
             <div className="space-y-4 sm:space-y-6 text-gray-600 dark:text-gray-300 leading-relaxed font-light text-base sm:text-lg">
               <p>Founded in 2024, CreateX Architects began with a simple yet ambitious vision: to bridge the gap between functional engineering and artistic expression.</p>
               <p>In our journey, we have evolved into a multidisciplinary firm known for our commitment to sustainable design and aesthetic precision.</p>
@@ -103,16 +157,16 @@ const About: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
             {team.map((member) => (
-              <div 
-                key={member.id} 
+              <div
+                key={member.id}
                 className="group cursor-pointer"
                 onClick={() => setSelectedMember(member)}
               >
                 <div className="relative aspect-[3/4] bg-gray-100 dark:bg-white/5 mb-6 overflow-hidden rounded-sm border border-transparent dark:border-white/5 group-hover:border-primary/30 transition-all">
-                  <img 
-                    src={member.imageUrl} 
-                    alt={member.name} 
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700" 
+                  <img
+                    src={member.imageUrl}
+                    alt={member.name}
+                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
                     loading="lazy"
                     decoding="async"
                   />
@@ -169,36 +223,36 @@ const About: React.FC = () => {
 
       {/* Team Member Modal */}
       {selectedMember && (
-        <div 
+        <div
           className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
           onClick={() => setSelectedMember(null)}
         >
-          <div 
+          <div
             className="bg-white dark:bg-surface-dark max-w-4xl w-full rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row"
             onClick={e => e.stopPropagation()}
           >
             <div className="md:w-1/2 aspect-square md:aspect-auto">
-              <img 
-                src={selectedMember.imageUrl} 
+              <img
+                src={selectedMember.imageUrl}
                 alt={selectedMember.name}
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="md:w-1/2 p-8 md:p-12 relative">
-              <button 
+              <button
                 onClick={() => setSelectedMember(null)}
                 className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors"
               >
                 <span className="material-icons">close</span>
               </button>
-              
+
               <span className="text-primary text-xs font-bold uppercase tracking-widest">{selectedMember.role}</span>
               <h2 className="font-display text-3xl text-gray-900 dark:text-white mt-2 mb-4">{selectedMember.name}</h2>
-              
+
               {selectedMember.bio && (
-                <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">{selectedMember.bio}</p>
+                <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">{highlightKeywords(selectedMember.bio)}</p>
               )}
-              
+
               <div className="space-y-4 mb-6">
                 {selectedMember.experience && (
                   <div className="flex items-center gap-3">
@@ -213,7 +267,7 @@ const About: React.FC = () => {
                   </div>
                 )}
               </div>
-              
+
               {selectedMember.specializations && selectedMember.specializations.length > 0 && (
                 <div className="mb-6">
                   <h4 className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-3">Specializations</h4>
@@ -226,10 +280,10 @@ const About: React.FC = () => {
                   </div>
                 </div>
               )}
-              
+
               <div className="flex gap-4 pt-4 border-t border-gray-100 dark:border-white/10">
                 {selectedMember.email && (
-                  <a 
+                  <a
                     href={`mailto:${selectedMember.email}`}
                     className="flex items-center gap-2 text-gray-500 hover:text-primary transition-colors"
                   >
@@ -237,26 +291,26 @@ const About: React.FC = () => {
                   </a>
                 )}
                 {selectedMember.linkedin && (
-                  <a 
+                  <a
                     href={selectedMember.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 text-gray-500 hover:text-primary transition-colors"
                   >
                     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
                     </svg>
                   </a>
                 )}
                 {selectedMember.twitter && (
-                  <a 
+                  <a
                     href={selectedMember.twitter}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 text-gray-500 hover:text-primary transition-colors"
                   >
                     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                     </svg>
                   </a>
                 )}
