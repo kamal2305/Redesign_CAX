@@ -79,6 +79,17 @@ const highlightKeywords = (text: string): React.ReactNode => {
   );
 };
 
+// Resolve local asset paths with Vite base URL
+const resolveAssetUrl = (url: string): string => {
+  if (!url || url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
+  const base = import.meta.env.BASE_URL || '/';
+  // Avoid double slashes: base ends with '/' and url starts with '/'
+  if (url.startsWith('/') && base.endsWith('/')) {
+    return `${base}${url.slice(1)}`;
+  }
+  return `${base}${url}`;
+};
+
 const About: React.FC = () => {
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -233,7 +244,7 @@ const About: React.FC = () => {
                 >
                   <div className="relative aspect-[3/4] bg-sand dark:bg-background-dark mb-4 sm:mb-6 overflow-hidden rounded-xl sm:rounded-2xl group-hover:shadow-xl transition-all duration-500">
                     <img
-                      src={member.imageUrl}
+                      src={resolveAssetUrl(member.imageUrl)}
                       alt={member.name}
                       className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
                       loading="lazy"
@@ -323,7 +334,7 @@ const About: React.FC = () => {
           >
             <div className="md:w-1/2 aspect-[4/3] sm:aspect-square md:aspect-auto relative flex-shrink-0">
               <img
-                src={selectedMember.imageUrl}
+                src={resolveAssetUrl(selectedMember.imageUrl)}
                 alt={selectedMember.name}
                 className="w-full h-full object-cover"
               />
