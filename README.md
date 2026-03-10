@@ -100,7 +100,6 @@ createx-architects/
 │   │   │   ├── Gallery.tsx
 │   │   │   ├── ProjectDetail.tsx
 │   │   │   ├── Services.tsx
-│   │   │   ├── ServiceDetail.tsx
 │   │   │   └── Contact.tsx
 │   │   ├── App.tsx
 │   │   ├── config.ts
@@ -126,11 +125,14 @@ createx-architects/
 │   ├── constants.ts            # Seed data
 │   └── types.ts
 │
-├── docs/                       # Documentation
-│   ├── SETUP.md
-│   ├── PRODUCTION_BUILD.md
-│   ├── EMAIL_SETUP.md
-│   └── ...
+├── docs/                       # GitHub Pages Static Site
+│   ├── index.html              # Standalone SPA (all pages inlined)
+│   ├── 404.html                # SPA redirect handler
+│   └── screenshots/            # 30 annotated screenshots
+│
+├── _archive/                   # Archived dev files
+│   ├── docs/                   # Old documentation
+│   └── dist/                   # Old build artifacts
 │
 ├── scripts/                    # Utility scripts
 │   ├── start-production.bat
@@ -207,14 +209,39 @@ createx-architects/
 
 ---
 
+## 🌐 GitHub Pages Deployment
+
+The website has a **standalone static version** in the `docs/` folder for deployment via **GitHub Pages** — no server required.
+
+### How to Deploy
+
+1. Push your code to GitHub
+2. Go to **Settings → Pages**
+3. Under **Source**, select **Deploy from a branch**
+4. Choose branch `main` and folder `/docs`
+5. Click **Save** — your site will be live at `https://<username>.github.io/<repo-name>/`
+
+### What's Included
+
+- **Single-file SPA** (`docs/index.html`) — all 6 pages, 12 projects, 6 services, 3 team members inlined
+- **Hash-based routing** — `#home`, `#about`, `#services`, `#gallery`, `#contact`
+- **Dark/Light mode** with localStorage persistence
+- **Scroll animations**, mobile menu, gallery filters, project detail views
+- **404.html** redirect handler for SPA support
+
+> **Note:** The static version does not include the AI chatbot or server-side contact form submission (these require the full-stack backend).
+
+---
+
 ## 📚 Documentation
 
-See the [docs/](docs/) folder for detailed guides:
+| Document | Description |
+|----------|-------------|
+| [how-this-project-works.md](how-this-project-works.md) | Comprehensive guide explaining every page, component, and field |
+| [presentation.md](presentation.md) | Project presentation for the client |
+| [invoice.md](invoice.md) | Project invoice and billing details |
 
-- [SETUP.md](docs/SETUP.md) — Installation guide
-- [PRODUCTION_BUILD.md](docs/PRODUCTION_BUILD.md) — Deployment guide
-- [EMAIL_SETUP.md](docs/EMAIL_SETUP.md) — Email configuration
-- [IMPROVEMENTS.md](docs/IMPROVEMENTS.md) — Planned features
+> Archived dev docs (setup guides, code review, PRD, etc.) are in the `_archive/docs/` folder.
 
 ---
 

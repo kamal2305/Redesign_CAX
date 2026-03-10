@@ -45,7 +45,9 @@ These components are visible on **every page** of the website.
 
 The top navigation bar is fixed and follows the user as they scroll.
 
-![Navbar with logo and navigation links](docs/screenshots/home-hero.png)
+![Navbar with logo and navigation links — Light Mode](docs/screenshots/home-hero.png)
+
+![Navbar with logo and navigation links — Dark Mode](docs/screenshots/home-hero-dark.png)
 
 | Element | Description |
 |---------|-------------|
@@ -67,7 +69,9 @@ The top navigation bar is fixed and follows the user as they scroll.
 
 The footer appears at the bottom of every page.
 
-![Footer with brand, links, contact info, and credits](docs/screenshots/footer.png)
+![Footer — Light Mode](docs/screenshots/footer.png)
+
+![Footer — Dark Mode](docs/screenshots/footer-dark.png)
 
 | Element | Description |
 |---------|-------------|
@@ -84,6 +88,7 @@ The footer appears at the bottom of every page.
 A floating AI-powered assistant available on all pages.
 
 ![Design AI Chatbot panel open showing welcome message and quick questions](docs/screenshots/chatbot.png)
+(docs/screenshots/chatbot-dark.png)
 
 | Element | Description |
 |---------|-------------|
@@ -116,7 +121,9 @@ A floating AI-powered assistant available on all pages.
 
 The landing page introduces the firm and creates a strong first impression.
 
-![Home page hero section with logo, tagline, buttons, stats, and illustration](docs/screenshots/home-hero.png)
+![Home Hero — Light Mode](docs/screenshots/home-hero.png)
+
+![Home Hero — Dark Mode](docs/screenshots/home-hero-dark.png)
 
 #### Hero Section
 
@@ -135,7 +142,9 @@ The landing page introduces the firm and creates a strong first impression.
 
 #### Features Section — "What We Offer"
 
-![Features section showing 6 service cards](docs/screenshots/home-features.png)
+![Features Section — Light Mode](docs/screenshots/home-features.png)
+
+![Features Section — Dark Mode](docs/screenshots/home-features-dark.png)
 
 | Card | Icon | Description |
 |------|------|-------------|
@@ -152,7 +161,9 @@ The landing page introduces the firm and creates a strong first impression.
 
 #### CTA Section
 
-![CTA section "Ready to Build Your Dream?" with Start Your Project button](docs/screenshots/home-cta.png)
+![CTA Section — Light Mode](docs/screenshots/home-cta.png)
+
+![CTA Section — Dark Mode](docs/screenshots/home-cta-dark.png)
 
 | Element | Description |
 |---------|-------------|
@@ -178,7 +189,9 @@ Tells the story of the firm, showcases the team, and highlights core values.
 
 #### Hero Section
 
-![About page hero with "DESIGNING THE EXTRAORDINARY"](docs/screenshots/about-hero.png)
+![About Hero — Light Mode](docs/screenshots/about-hero.png)
+
+![About Hero — Dark Mode](docs/screenshots/about-hero-dark.png)
 
 | Element | Description |
 |---------|-------------|
@@ -191,7 +204,9 @@ Tells the story of the firm, showcases the team, and highlights core values.
 
 #### Legacy Section — "A LEGACY OF INNOVATION"
 
-![Legacy section with company history and stats](docs/screenshots/about-legacy.png)
+![Legacy Section — Light Mode](docs/screenshots/about-legacy.png)
+
+![Legacy Section — Dark Mode](docs/screenshots/about-legacy-dark.png)
 
 | Element | Description |
 |---------|-------------|
@@ -204,7 +219,9 @@ Tells the story of the firm, showcases the team, and highlights core values.
 
 #### Team Section — "Meet the Team"
 
-![Team section with 3 team member cards](docs/screenshots/about-team.png)
+![Team Section — Light Mode](docs/screenshots/about-team.png)
+
+![Team Section — Dark Mode](docs/screenshots/about-team-dark.png)
 
 | Team Member | Role | Experience |
 |-------------|------|------------|
@@ -229,7 +246,9 @@ Tells the story of the firm, showcases the team, and highlights core values.
 
 #### Core Values Section
 
-![Core Values section showing Sustainability, Innovation, Collaboration](docs/screenshots/about-values.png)
+![Core Values — Light Mode](docs/screenshots/about-values.png)
+
+![Core Values — Dark Mode](docs/screenshots/about-values-dark.png)
 
 | Value | Icon | Description |
 |-------|------|-------------|
@@ -247,7 +266,9 @@ Displays all architectural services offered by the firm.
 
 #### Hero Section
 
-![Services page hero with "Our Expertise" heading](docs/screenshots/services-hero.png)
+![Services Hero — Light Mode](docs/screenshots/services-hero.png)
+
+![Services Hero — Dark Mode](docs/screenshots/services-hero-dark.png)
 
 | Element | Description |
 |---------|-------------|
@@ -259,7 +280,9 @@ Displays all architectural services offered by the firm.
 
 #### Services List
 
-![Services cards with expandable details](docs/screenshots/services-list.png)
+![Services List — Light Mode](docs/screenshots/services-list.png)
+
+![Services List — Dark Mode](docs/screenshots/services-list-dark.png)
 
 Each service is displayed as an **expandable card**:
 
@@ -293,7 +316,9 @@ Shows the firm's workflow in numbered steps (e.g., Consultation → Concept → 
 
 Showcases all completed and ongoing projects in a visual grid.
 
-![Gallery page with portfolio header, filter tabs, and project grid](docs/screenshots/gallery.png)
+![Gallery — Light Mode](docs/screenshots/gallery.png)
+
+![Gallery — Dark Mode](docs/screenshots/gallery-dark.png)
 
 | Element | Description |
 |---------|-------------|
@@ -352,7 +377,9 @@ Allows visitors to send inquiries to the firm.
 
 #### Hero Section
 
-![Contact page hero section with "Let's Start Creating"](docs/screenshots/contact-hero.png)
+![Contact Hero — Light Mode](docs/screenshots/contact-hero.png)
+
+![Contact Hero — Dark Mode](docs/screenshots/contact-hero-dark.png)
 
 | Element | Description |
 |---------|-------------|
@@ -364,7 +391,9 @@ Allows visitors to send inquiries to the firm.
 
 #### Contact Form & Info
 
-![Contact form with fields, info cards, and Google Map](docs/screenshots/contact-form.png)
+![Contact Form — Light Mode](docs/screenshots/contact-form.png)
+
+![Contact Form — Dark Mode](docs/screenshots/contact-form-dark.png)
 
 ##### Info Cards (Left Side)
 
@@ -400,6 +429,40 @@ An embedded Google Map showing the firm's location. The map is initially display
 
 ---
 
+## GitHub Pages Static Version
+
+In addition to the full-stack application, a **standalone static HTML version** is available for deployment via **GitHub Pages** — no server or database required.
+
+### What's Included
+
+The file `docs/index.html` is a single-page application that contains:
+
+- All **6 pages** (Home, About, Services, Gallery, Project Detail, Contact) with hash-based routing (`#home`, `#about`, etc.)
+- All **12 projects** with images, details, filtering, and individual project detail views
+- All **6 services** with expandable detail cards and feature lists
+- All **3 team members** with clickable profile modals
+- **Dark/Light mode** toggle with localStorage persistence
+- **Scroll animations**, mobile-responsive navbar, and contact form
+- **Google Maps** embed for the office location
+
+### What's Not Included (Requires Full-Stack Backend)
+
+| Feature | Reason |
+|---------|--------|
+| AI Design Assistant chatbot | Requires Google Gemini API (server-side) |
+| Contact form email delivery | Requires SMTP email service (server-side) |
+| Database storage | Contact submissions are shown as success but not stored |
+
+### How to Deploy on GitHub Pages
+
+1. Push the repository to GitHub
+2. Go to **Settings → Pages**
+3. Under **Source**, select **Deploy from a branch**
+4. Choose branch `main` and folder `/docs`
+5. Click **Save** — the site will be live at `https://<username>.github.io/<repo-name>/`
+
+---
+
 ## Technical Architecture
 
 ```
@@ -430,6 +493,13 @@ An embedded Google Map showing the firm's location. The map is initially display
 │  │  (Database)  │  │  (AI Chat)  │  │  (Nodemailer)   │  │
 │  └──────────────┘  └─────────────┘  └─────────────────┘  │
 └──────────────────────────────────────────────────────────┘
+
+    ┌──────────────────────────────────────────────────┐
+    │        STATIC VERSION (GitHub Pages)              │
+    │  docs/index.html — All pages inlined as SPA      │
+    │  docs/404.html   — SPA redirect handler          │
+    │  (No server required — pure client-side)          │
+    └──────────────────────────────────────────────────┘
 ```
 
 ### API Endpoints
@@ -454,4 +524,4 @@ An embedded Google Map showing the firm's location. The map is initially display
 
 ---
 
-*Document generated on March 1, 2026 — CreateX Architects*
+*Document generated on March 1, 2026 · Updated on March 10, 2026 — CreateX Architects*
