@@ -60,23 +60,23 @@
 
 | # | Service | Description | Amount (₹) |
 |---|---------|-------------|------------|
-| 1 | **Frontend Development** | React + TypeScript, 7 pages, TailwindCSS, responsive design, dark/light mode, animations, SVG illustrations | ₹8,000 |
-| 2 | **Backend Development** | Node.js + Express REST API, 8 endpoints, form validation, SMTP email (admin notification + auto-reply), rate limiting | ₹5,000 |
-| 3 | **Database Design & Setup** | MongoDB schema design, 4 collections, seed data, indexing, data modeling | ₹2,500 |
-| 4 | **AI Chatbot Integration** | Google Gemini API integration, session management, quick replies, contextual responses | ₹3,000 |
-| 5 | **Hosting Services** | Domain configuration, Hostinger hosting setup, deployment, SSL certificate, environment configuration | ₹3,500 |
-| 6 | **Database Cloud Service** | MongoDB Atlas setup, cloud database provisioning, backup configuration, connection security | ₹3,000 |
+| 1 | **Frontend Development** | React + TypeScript, 7 pages, TailwindCSS, responsive design, dark/light mode, animations, SVG illustrations | ₹4,000 |
+| 2 | **Backend Development** | Node.js + Express REST API, 8 endpoints, form validation, SMTP email (admin notification + auto-reply), rate limiting | ₹3,000 |
+| 3 | **Database Design & Setup** | MongoDB schema design, 4 collections, seed data, indexing, data modeling | ₹1,500 |
+| 4 | **AI Chatbot Integration** | Google Gemini API integration, session management, quick replies, contextual responses | ₹1,300 |
+| 5 | **Hosting & Deployment** | Hostinger Premium Web Hosting (12 months), domain configuration, SSL certificate, deployment, environment configuration | ₹4,200 |
+| 6 | **Database Cloud Service** | MongoDB Atlas setup, cloud database provisioning, backup configuration, connection security | ₹1,000 |
 | | | | |
-| | | **Total Due** | **₹25,000** |
+| | | **Total Due** | **₹15,000** |
 
-> **Amount in words:** Twenty-Five Thousand Indian Rupees Only
+> **Amount in words:** Fifteen Thousand Indian Rupees Only
 
 ---
 
 ## Terms & Conditions
 
 ### 1. Payment Terms
-- Full payment of **₹25,000** is due within **14 days** of the invoice date.
+- Full payment of **₹15,000** is due within **14 days** of the invoice date.
 - Payment can be made via **UPI**, **Bank Transfer (NEFT/IMPS)**, or **Cash**.
 - Late payments beyond the due date will attract a **2% per month** late fee.
 
@@ -94,8 +94,9 @@
 - Third-party libraries and frameworks used in the project remain under their respective open-source licenses.
 
 ### 5. Hosting & Deployment
-- This invoice **includes** initial hosting setup, domain configuration, SSL certificate, and deployment as described in Billing item #5.
-- Ongoing hosting renewal costs, domain renewal fees, and recurring server charges beyond the initial setup are **not** covered and remain the client's responsibility.
+- This invoice **includes** Hostinger Premium Web Hosting (12-month plan), domain configuration, SSL certificate, and full deployment as described in Billing item #5.
+- The hosting plan includes **free domain for 1 year**, **unlimited free SSL**, **weekly backups**, **free CDN**, and **priority support**.
+- Ongoing hosting renewal costs, domain renewal fees, and recurring server charges beyond the initial 12-month period are **not** covered and remain the client's responsibility.
 
 ### 6. Maintenance & Support
 - **30 days of free bug-fix support** is included from the date of final delivery for any defects in the delivered code.
@@ -109,7 +110,7 @@
 
 ### 9. Warranty
 - The developer warrants that the delivered code is functional and free of critical defects at the time of delivery.
-- No warranty is provided for issues arising from third-party services (MongoDB Atlas, Google Gemini API, SMTP providers) or client-side modifications to the code.
+- No warranty is provided for issues arising from third-party services (MongoDB Atlas, Google Gemini API, Hostinger, SMTP providers) or client-side modifications to the code.
 
 ### 10. Dispute Resolution
 - Any disputes arising from this agreement shall be resolved amicably through mutual discussion.
