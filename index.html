@@ -231,6 +231,13 @@
         }
         @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 
+        /* Demo video section */
+        .demo-section { padding: 5rem 2rem; background: var(--surface); }
+        .demo-section-inner { max-width: 1000px; margin: 0 auto; text-align: center; }
+        .demo-video {
+            width: 100%; border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); border: 1px solid var(--border); margin-top: 2rem;
+        }
+
         /* ================================================
            STATS BAR
            ================================================ */
@@ -397,6 +404,19 @@
                     <img src="screenshots/home-hero.png" alt="CreateX Architects Home Page" class="hero-screenshot" />
                     <img src="screenshots/gallery.png" alt="Project Gallery" class="hero-screenshot-float" />
                 </div>
+            </div>
+        </section>
+
+        <section class="demo-section">
+            <div class="demo-section-inner reveal">
+                <div class="label">🎬 Live Demo</div>
+                <h2 style="font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--text); margin-bottom: 0.5rem;">Watch It in Action</h2>
+                <p style="font-size: 1.0625rem; color: var(--text-secondary); max-width: 640px; margin: 0 auto; line-height: 1.7;">A full walkthrough of the CreateX Architects website — every page, dark mode, and the AI assistant.</p>
+                <video class="demo-video" autoplay muted loop playsinline controls>
+                    <source src="screenshots/Screen Recording.mp4" type="video/mp4" />
+                    Your browser does not support the video tag.
+                </video>
+            </div>
             </div>
         </section>
 
