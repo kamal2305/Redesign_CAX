@@ -497,7 +497,6 @@ The file `docs/index.html` is a single-page application that contains:
     ┌──────────────────────────────────────────────────┐
     │        STATIC VERSION (GitHub Pages)              │
     │  docs/index.html — All pages inlined as SPA      │
-    │  docs/404.html   — SPA redirect handler          │
     │  (No server required — pure client-side)          │
     └──────────────────────────────────────────────────┘
 ```

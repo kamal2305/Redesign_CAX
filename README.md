@@ -125,10 +125,7 @@ createx-architects/
 │   ├── constants.ts            # Seed data
 │   └── types.ts
 │
-├── docs/                       # GitHub Pages Static Site
-│   ├── index.html              # Standalone SPA (all pages inlined)
-│   ├── 404.html                # SPA redirect handler
-│   └── screenshots/            # 30 annotated screenshots
+├── showcase.html               # Standalone showcase page (portfolio preview)
 │
 ├── _archive/                   # Archived dev files
 │   ├── docs/                   # Old documentation
@@ -227,7 +224,6 @@ The website has a **standalone static version** in the `docs/` folder for deploy
 - **Hash-based routing** — `#home`, `#about`, `#services`, `#gallery`, `#contact`
 - **Dark/Light mode** with localStorage persistence
 - **Scroll animations**, mobile menu, gallery filters, project detail views
-- **404.html** redirect handler for SPA support
 
 > **Note:** The static version does not include the AI chatbot or server-side contact form submission (these require the full-stack backend).
 
