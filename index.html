@@ -122,144 +122,603 @@
         };
     </script>
     <style>
-        html {
-            scroll-behavior: smooth;
+        /* ================================================
+           RESET & BASE
+           ================================================ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #0a0a0a;
+            --primary-light: #1a1a1a;
+            --primary-dark: #000000;
+            --accent: #d4af37; /* Gold */
+            --accent-light: #e6c86e;
+            --success: #2b9348;
+            --info: #3a86ff;
+            --warning: #d4af37;
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --surface-hover: #f1f3f5;
+            --text: #1a1a2e;
+            --text-secondary: #495057;
+            --text-muted: #868e96;
+            --border: #e9ecef;
+            --border-light: #dee2e6;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.08);
+            --shadow-xl: 0 16px 48px rgba(0,0,0,0.12);
         }
 
-        .text-shadow {
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        html { font-size: 16px; scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+        body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+        a { color: inherit; text-decoration: none; }
+        img { max-width: 100%; display: block; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 10px; }
+
+        /* ================================================
+           NAVBAR
+           ================================================ */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(255,255,255,0.85); backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border); transition: box-shadow 0.3s ease;
+        }
+        .navbar.scrolled { box-shadow: var(--shadow-md); }
+        .navbar-inner {
+            max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0.875rem 2rem;
+        }
+        .navbar-brand {
+            display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 1.05rem; color: var(--text);
+        }
+        .navbar-brand-icon {
+            width: 34px; height: 34px; border-radius: 8px; background: var(--primary); color: var(--accent);
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700;
+        }
+        .navbar-links { display: flex; gap: 2rem; align-items: center; }
+        .navbar-links a { font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); transition: color 0.2s; }
+        .navbar-links a:hover { color: var(--text); }
+        .navbar-cta {
+            display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.25rem; border-radius: 8px;
+            background: var(--primary); color: #fff !important; font-weight: 600; font-size: 0.8125rem; transition: all 0.2s;
+        }
+        .navbar-cta:hover { background: var(--primary-light); transform: translateY(-1px); }
+
+        /* ================================================
+           HERO SECTION
+           ================================================ */
+        .hero {
+            position: relative; overflow: hidden; padding: 10rem 2rem 6rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 40%, #f1f3f5 100%);
+        }
+        .hero-inner {
+            max-width: 1200px; margin: 0 auto; position: relative; z-index: 1;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+        }
+        .hero-text { max-width: 560px; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.875rem; border-radius: 100px;
+            background: rgba(26,26,46,0.06); color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.5rem;
+        }
+        .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: blink 2s ease infinite; }
+        @keyframes blink { 50% { opacity: 0.3; } }
+        .hero h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: var(--text); margin-bottom: 1.25rem; }
+        .hero h1 .highlight { color: var(--accent); }
+        .hero p { font-size: 1.0625rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 2rem; }
+        .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .btn-hero-primary {
+            display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.875rem 2rem; border-radius: 10px;
+            background: var(--primary); color: #fff; font-weight: 600; font-size: 0.9375rem; transition: all 0.25s; border: none; cursor: pointer;
+            box-shadow: 0 4px 16px rgba(10,10,10,0.2);
+        }
+        .btn-hero-primary:hover { background: var(--primary-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(10,10,10,0.25); }
+        
+        /* Hero visual */
+        .hero-visual { position: relative; display: flex; align-items: center; justify-content: center; }
+        .hero-screenshot {
+            width: 100%; max-width: 540px; border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); border: 1px solid var(--border); transition: transform 0.4s ease;
+        }
+        .hero-screenshot:hover { transform: scale(1.02) rotate(-0.5deg); }
+        .hero-screenshot-float {
+            position: absolute; bottom: -20px; left: -30px; width: 220px; border-radius: var(--radius); box-shadow: var(--shadow-xl); border: 2px solid #fff; animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+        /* ================================================
+           STATS BAR
+           ================================================ */
+        .stats-bar { background: var(--primary); padding: 3rem 2rem; }
+        .stats-bar-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 2.5rem; font-weight: 800; color: #fff; line-height: 1; margin-bottom: 0.5rem; }
+        .stat-label { font-size: 0.8125rem; font-weight: 500; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+
+        /* ================================================
+           SECTION COMMON
+           ================================================ */
+        .section { padding: 5rem 2rem; }
+        .section-alt { background: var(--surface); }
+        .section-inner { max-width: 1200px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 3.5rem; }
+        .section-header .label {
+            display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem;
+        }
+        .section-header h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--text); margin-bottom: 1rem; }
+        .section-header p { font-size: 1.0625rem; color: var(--text-secondary); max-width: 640px; margin: 0 auto; line-height: 1.7; }
+
+        /* ================================================
+           FEATURES
+           ================================================ */
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.5rem; }
+        .feature-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+        .feature-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--accent)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease;
+        }
+        .feature-card:hover { border-color: var(--border-light); box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+        .feature-card:hover::before { transform: scaleX(1); }
+        .feature-icon {
+            width: 48px; height: 48px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1.25rem;
+            background: rgba(212, 175, 55, 0.1); color: var(--accent);
+        }
+        .feature-card h3 { font-size: 1.0625rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; }
+        .feature-card p { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.65; }
+
+        /* ================================================
+           SCREENSHOTS GALLERY
+           ================================================ */
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+        .gallery-item {
+            position: relative; border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; border: 1px solid var(--border); transition: all 0.3s ease; background: var(--surface);
+        }
+        .gallery-item:hover { box-shadow: var(--shadow-xl); transform: translateY(-4px); }
+        .gallery-item img { width: 100%; height: auto; transition: transform 0.4s ease; }
+        .gallery-item:hover img { transform: scale(1.03); }
+        .gallery-item-label {
+            position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(10,10,10,0.85)); padding: 2rem 1.25rem 1rem; color: #fff; font-size: 0.8125rem; font-weight: 600;
         }
 
-        body {
-            overflow-x: hidden;
+        /* Lightbox */
+        .lightbox {
+            position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 2rem; cursor: pointer; animation: fadeIn 0.2s ease;
+        }
+        .lightbox.active { display: flex; }
+        .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: var(--radius-lg); box-shadow: 0 16px 64px rgba(0,0,0,0.4); }
+        .lightbox-close {
+            position: absolute; top: 1.5rem; right: 1.5rem; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 1.25rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .lightbox-close:hover { background: rgba(255,255,255,0.2); }
+        .lightbox-caption { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.8); font-size: 0.875rem; font-weight: 500; text-align: center; white-space: nowrap; }
+
+        /* ================================================
+           TECH STACK
+           ================================================ */
+        .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1.25rem; }
+        .tech-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem 1.5rem; text-align: center; transition: all 0.3s ease;
+        }
+        .tech-card:hover { border-color: var(--border-light); box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+        .tech-card-emoji { font-size: 2.25rem; margin-bottom: 0.75rem; display: block; }
+        .tech-card h4 { font-size: 0.9375rem; font-weight: 700; color: var(--text); margin-bottom: 0.25rem; }
+        .tech-card p { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+
+        /* ================================================
+           FOOTER
+           ================================================ */
+        .showcase-footer { background: var(--primary); padding: 3rem 2rem 2rem; color: rgba(255,255,255,0.7); }
+        .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
+        .footer-brand { display: flex; align-items: center; gap: 0.75rem; }
+        .footer-brand-icon {
+            width: 32px; height: 32px; border-radius: 6px; background: rgba(255,255,255,0.12); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.875rem; font-weight: 700;
+        }
+        .footer-brand-text { font-size: 0.875rem; font-weight: 600; color: #fff; }
+        .footer-links { display: flex; gap: 1.5rem; }
+        .footer-links a { font-size: 0.8125rem; color: rgba(255,255,255,0.6); transition: color 0.2s; }
+        .footer-links a:hover { color: #fff; }
+        .footer-copy { width: 100%; text-align: center; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.75rem; color: rgba(255,255,255,0.35); margin-top: 1.5rem; }
+
+        /* ================================================
+           SCROLL ANIMATIONS
+           ================================================ */
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .hero-inner { grid-template-columns: 1fr; text-align: center; }
+            .hero-text { max-width: 100%; }
+            .hero-actions { justify-content: center; }
+            .hero-visual { margin-top: 2rem; }
+            .stats-bar-inner { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .navbar-links { display: none; }
+            .stats-bar-inner { gap: 1.5rem; }
         }
 
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #F8F9FA;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #D4AF37;
-            border-radius: 4px;
-        }
-
-        .dark ::-webkit-scrollbar-track {
-            background: #050a2e;
-        }
-
-        /* Animation delay utilities */
-        .delay-100 {
-            animation-delay: 100ms;
-        }
-
-        .delay-200 {
-            animation-delay: 200ms;
-        }
-
-        .delay-300 {
-            animation-delay: 300ms;
-        }
-
-        .delay-400 {
-            animation-delay: 400ms;
-        }
-
-        .delay-500 {
-            animation-delay: 500ms;
-        }
-
-        .delay-600 {
-            animation-delay: 600ms;
-        }
-
-        .delay-700 {
-            animation-delay: 700ms;
-        }
-
-        .delay-800 {
-            animation-delay: 800ms;
-        }
-
-        /* Scroll-triggered animations */
-        .animate-on-scroll {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
-        }
-
-        .animate-on-scroll.is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* Staggered children animation */
-        .stagger-children>* {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        .stagger-children.is-visible>*:nth-child(1) {
-            animation: fadeInUp 0.6s ease-out 0.1s forwards;
-        }
-
-        .stagger-children.is-visible>*:nth-child(2) {
-            animation: fadeInUp 0.6s ease-out 0.2s forwards;
-        }
-
-        .stagger-children.is-visible>*:nth-child(3) {
-            animation: fadeInUp 0.6s ease-out 0.3s forwards;
-        }
-
-        .stagger-children.is-visible>*:nth-child(4) {
-            animation: fadeInUp 0.6s ease-out 0.4s forwards;
-        }
-
-        .stagger-children.is-visible>*:nth-child(5) {
-            animation: fadeInUp 0.6s ease-out 0.5s forwards;
-        }
-
-        .stagger-children.is-visible>*:nth-child(6) {
-            animation: fadeInUp 0.6s ease-out 0.6s forwards;
-        }
-
-        /* Line drawing effect */
-        .draw-line {
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 1000;
-        }
-
-        .draw-line.is-visible {
-            animation: drawLine 2s ease-out forwards;
-        }
-
-        /* Gradient text */
-        .gradient-text {
-            background: linear-gradient(135deg, #7C9A82 0%, #E8B87D 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        /* Organic blob shape */
-        .blob {
-            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-        }
-
-        /* Parallax effect */
-        .parallax {
-            will-change: transform;
-        }
+        /* Hide showcase when React app loads */
+        #root:not(:empty) ~ #showcase-content { display: none; }
+        #root:not(:empty) ~ #lightbox { display: none; }
     </style>
 </head>
 
-<body
-    class="bg-background-light dark:bg-background-dark text-gray-800 dark:text-gray-100 transition-colors duration-500 font-body antialiased min-h-screen">
+<body>
+    <!-- React App Mount Point (Vite) -->
     <div id="root"></div>
     <script type="module" src="/client/src/index.tsx"></script>
+
+    <!-- Standalone Showcase Content (visible when React app is not loaded) -->
+    <div id="showcase-content">
+        <nav class="navbar" id="navbar">
+            <div class="navbar-inner">
+                <a href="#" class="navbar-brand">
+                    <div class="navbar-brand-icon">X</div>
+                    CreateX Architects
+                </a>
+                <div class="navbar-links" id="navLinks">
+                    <a href="#features">Features</a>
+                    <a href="#screenshots">Screenshots</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#tech-stack">Tech Stack</a>
+                    <a href="https://github.com/kamal2305/CXA-PRD" target="_blank" class="navbar-cta">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38.0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+                        View on GitHub
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <section class="hero" id="hero">
+            <div class="hero-inner">
+                <div class="hero-text">
+                    <div class="hero-badge"><span class="dot"></span> Architecture Studio Preview</div>
+                    <h1>Showcase Your<br/>Architecture <span class="highlight">Beautifully</span></h1>
+                    <p>A premium, full-stack portfolio website template designed for architecture studios. Features smooth animations, light/dark modes, AI assistant, and a fully functional CMS backend.</p>
+                    <div class="hero-actions">
+                        <a href="#screenshots" class="btn-hero-primary">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                            View Gallery
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <img src="screenshots/home-hero.png" alt="CreateX Architects Home Page" class="hero-screenshot" />
+                    <img src="screenshots/gallery.png" alt="Project Gallery" class="hero-screenshot-float" />
+                </div>
+            </div>
+        </section>
+
+        <section class="stats-bar">
+            <div class="stats-bar-inner">
+                <div class="stat-item reveal">
+                    <div class="stat-value">6+</div>
+                    <div class="stat-label">Core Pages</div>
+                </div>
+                <div class="stat-item reveal reveal-delay-1">
+                    <div class="stat-value">6+</div>
+                    <div class="stat-label">API Endpoints</div>
+                </div>
+                <div class="stat-item reveal reveal-delay-2">
+                    <div class="stat-value">12+</div>
+                    <div class="stat-label">Projects Showcased</div>
+                </div>
+                <div class="stat-item reveal reveal-delay-3">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">Responsive Modes</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="features">
+            <div class="section-inner">
+                <div class="section-header reveal">
+                    <div class="label">✦ Core Capabilities</div>
+                    <h2>Premium Features for<br/>Modern Studios</h2>
+                    <p>Everything you need to showcase your architectural vision with elegance and performant technology.</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card reveal">
+                        <div class="feature-icon"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+                        <h3>Immersive Gallery</h3>
+                        <p>Beautiful masonry grid layouts for project portfolios with lightbox support and smooth categorization filtering.</p>
+                    </div>
+                    <div class="feature-card reveal reveal-delay-1">
+                        <div class="feature-icon"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+                        <h3>Light/Dark Mode</h3>
+                        <p>State-aware theme toggling with perfectly curated color aesthetics matching both day and night preferences seamlessly.</p>
+                    </div>
+                    <div class="feature-card reveal reveal-delay-2">
+                        <div class="feature-icon"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+                        <h3>AI Assistant</h3>
+                        <p>Integrated Gemini AI chatbot specifically tuned to provide architectural advice to potential clients instantly.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+                        <h3>Dynamic Routing</h3>
+                        <p>Fast React Router implementation for lightning-fast page transitions without full browser reloads.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section-alt" id="screenshots">
+            <div class="section-inner">
+                <div class="section-header reveal">
+                    <div class="label">📸 App Preview</div>
+                    <h2>See It in Action</h2>
+                    <p>Click any screenshot to view it in full size. Every page supports both light and dark mode.</p>
+                </div>
+                <div class="gallery-grid">
+                    <div class="gallery-item reveal" onclick="openLightbox(this)">
+                        <img src="screenshots/home-hero.png" alt="Home Hero — Light Mode" loading="lazy" />
+                        <div class="gallery-item-label">Home Page — Hero Section</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-1" onclick="openLightbox(this)">
+                        <img src="screenshots/home-hero-dark.png" alt="Home Hero — Dark Mode" loading="lazy" />
+                        <div class="gallery-item-label">Home Page — Dark Mode</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-2" onclick="openLightbox(this)">
+                        <img src="screenshots/home-features.png" alt="Features Section" loading="lazy" />
+                        <div class="gallery-item-label">Features — What We Offer</div>
+                    </div>
+                    <div class="gallery-item reveal" onclick="openLightbox(this)">
+                        <img src="screenshots/home-features-dark.png" alt="Features Section — Dark" loading="lazy" />
+                        <div class="gallery-item-label">Features — Dark Mode</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-1" onclick="openLightbox(this)">
+                        <img src="screenshots/home-cta.png" alt="CTA Section" loading="lazy" />
+                        <div class="gallery-item-label">Call to Action Section</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-2" onclick="openLightbox(this)">
+                        <img src="screenshots/home-cta-dark.png" alt="CTA Section — Dark" loading="lazy" />
+                        <div class="gallery-item-label">CTA — Dark Mode</div>
+                    </div>
+                    <div class="gallery-item reveal" onclick="openLightbox(this)">
+                        <img src="screenshots/about-hero.png" alt="About Page" loading="lazy" />
+                        <div class="gallery-item-label">About — Hero Section</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-1" onclick="openLightbox(this)">
+                        <img src="screenshots/about-legacy.png" alt="About Legacy" loading="lazy" />
+                        <div class="gallery-item-label">About — Legacy of Innovation</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-2" onclick="openLightbox(this)">
+                        <img src="screenshots/about-team.png" alt="Team Section" loading="lazy" />
+                        <div class="gallery-item-label">About — Meet the Team</div>
+                    </div>
+                    <div class="gallery-item reveal" onclick="openLightbox(this)">
+                        <img src="screenshots/about-values.png" alt="Core Values" loading="lazy" />
+                        <div class="gallery-item-label">About — Core Values</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-1" onclick="openLightbox(this)">
+                        <img src="screenshots/services-hero.png" alt="Services Page" loading="lazy" />
+                        <div class="gallery-item-label">Services — Hero Section</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-2" onclick="openLightbox(this)">
+                        <img src="screenshots/services-list.png" alt="Services List" loading="lazy" />
+                        <div class="gallery-item-label">Services — Expandable Cards</div>
+                    </div>
+                    <div class="gallery-item reveal" onclick="openLightbox(this)">
+                        <img src="screenshots/services-process.png" alt="Process Steps" loading="lazy" />
+                        <div class="gallery-item-label">Services — The CreateX Process</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-1" onclick="openLightbox(this)">
+                        <img src="screenshots/gallery.png" alt="Gallery Page" loading="lazy" />
+                        <div class="gallery-item-label">Gallery — Project Portfolio</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-2" onclick="openLightbox(this)">
+                        <img src="screenshots/project-detail.png" alt="Project Detail" loading="lazy" />
+                        <div class="gallery-item-label">Project Detail Page</div>
+                    </div>
+                    <div class="gallery-item reveal" onclick="openLightbox(this)">
+                        <img src="screenshots/contact-hero.png" alt="Contact Page" loading="lazy" />
+                        <div class="gallery-item-label">Contact — Get in Touch</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-1" onclick="openLightbox(this)">
+                        <img src="screenshots/contact-form.png" alt="Contact Form" loading="lazy" />
+                        <div class="gallery-item-label">Contact — Form & Map</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-2" onclick="openLightbox(this)">
+                        <img src="screenshots/chatbot.png" alt="AI Chatbot" loading="lazy" />
+                        <div class="gallery-item-label">AI Design Assistant</div>
+                    </div>
+                    <div class="gallery-item reveal" onclick="openLightbox(this)">
+                        <img src="screenshots/footer.png" alt="Footer" loading="lazy" />
+                        <div class="gallery-item-label">Footer Component</div>
+                    </div>
+                    <div class="gallery-item reveal reveal-delay-1" onclick="openLightbox(this)">
+                        <img src="screenshots/footer-dark.png" alt="Footer — Dark" loading="lazy" />
+                        <div class="gallery-item-label">Footer — Dark Mode</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="how-it-works">
+            <div class="section-inner" style="max-width: 800px; text-align: center;">
+                <div class="section-header reveal">
+                    <div class="label">🔁 Development Process</div>
+                    <h2>How It Was Built</h2>
+                    <p>A structured approach from concept to deployment — every phase carefully executed.</p>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 2rem; text-align: left;">
+                    <div class="reveal" style="display: flex; gap: 1.5rem; align-items: flex-start;">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">1</div>
+                        <div>
+                            <h3 style="margin-bottom: 0.5rem;">Requirements & Design</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.95rem;">Gathered brand assets, content, and design direction. Created a gold & cream luxury aesthetic with dark mode support.</p>
+                        </div>
+                    </div>
+                    <div class="reveal reveal-delay-1" style="display: flex; gap: 1.5rem; align-items: flex-start;">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">2</div>
+                        <div>
+                            <h3 style="margin-bottom: 0.5rem;">Frontend Development</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.95rem;">Built with React + TypeScript + Vite. Implemented 6 pages, responsive layouts, animations, and theme toggle.</p>
+                        </div>
+                    </div>
+                    <div class="reveal reveal-delay-2" style="display: flex; gap: 1.5rem; align-items: flex-start;">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">3</div>
+                        <div>
+                            <h3 style="margin-bottom: 0.5rem;">Backend & API</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.95rem;">Node.js + Express REST API with 6 endpoints for projects, services, team, contact form, and AI chatbot.</p>
+                        </div>
+                    </div>
+                    <div class="reveal" style="display: flex; gap: 1.5rem; align-items: flex-start;">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">4</div>
+                        <div>
+                            <h3 style="margin-bottom: 0.5rem;">Database & Data</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.95rem;">MongoDB with 4 collections — Projects (12), Services (6), Team Members (3), and Contact submissions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section-alt" id="tech-stack">
+            <div class="section-inner">
+                <div class="section-header reveal">
+                    <div class="label">⚡ Built With</div>
+                    <h2>Modern Tech Stack</h2>
+                    <p>A reliable, production-ready stack for speed, simplicity, and developer experience.</p>
+                </div>
+                <div class="tech-grid">
+                    <div class="tech-card reveal">
+                        <span class="tech-card-emoji">⚛️</span>
+                        <h4>React 19</h4>
+                        <p>Frontend Framework</p>
+                    </div>
+                    <div class="tech-card reveal reveal-delay-1">
+                        <span class="tech-card-emoji">⚡</span>
+                        <h4>Vite</h4>
+                        <p>Build Tool</p>
+                    </div>
+                    <div class="tech-card reveal reveal-delay-2">
+                        <span class="tech-card-emoji">💎</span>
+                        <h4>Tailwind CSS</h4>
+                        <p>Styling</p>
+                    </div>
+                    <div class="tech-card reveal">
+                        <span class="tech-card-emoji">🟢</span>
+                        <h4>Node.js + Express</h4>
+                        <p>Backend API</p>
+                    </div>
+                    <div class="tech-card reveal reveal-delay-1">
+                        <span class="tech-card-emoji">🍃</span>
+                        <h4>MongoDB</h4>
+                        <p>Database</p>
+                    </div>
+                    <div class="tech-card reveal reveal-delay-2">
+                        <span class="tech-card-emoji">🤖</span>
+                        <h4>Gemini AI</h4>
+                        <p>Chatbot Logic</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="showcase-footer">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <div class="footer-brand-icon">X</div>
+                    <div>
+                        <div class="footer-brand-text">CreateX Architects</div>
+                        <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">Portfolio Website v1.0</div>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <a href="#features">Features</a>
+                    <a href="#screenshots">Screenshots</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#tech-stack">Tech Stack</a>
+                    <a href="https://github.com/kamal2305/CXA-PRD" target="_blank">GitHub</a>
+                </div>
+                <div class="footer-copy">
+                    &copy; 2026 CreateX Architects Portfolio Website. Built with ❤️ using React, TypeScript, Node.js & MongoDB.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Lightbox Element -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close" aria-label="Close lightbox">&times;</button>
+        <img id="lightbox-img" src="" alt="Full view screenshot" onclick="event.stopPropagation()" />
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+
+    <!-- Showcase Scripts -->
+    <script>
+        // Animations on scroll
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Lightbox logic
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+
+        function openLightbox(item) {
+            const img = item.querySelector('img');
+            const caption = item.querySelector('.gallery-item-label');
+            
+            if (img) {
+                lightboxImg.src = img.src;
+                lightboxCaption.textContent = caption ? caption.textContent : '';
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+            setTimeout(() => { lightboxImg.src = ''; }, 300);
+        }
+
+        // Close on escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+                closeLightbox();
+            }
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (nav) {
+                if (window.scrollY > 20) {
+                    nav.classList.add('scrolled');
+                } else {
+                    nav.classList.remove('scrolled');
+                }
+            }
+        });
+    </script>
 </body>
 
 </html>
