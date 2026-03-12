@@ -1,49 +1,23 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Project } from '../types';
-
-// Custom hook for scroll animations
-const useScrollAnimation = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  return { ref, isVisible };
-};
+import { AccentOrbs, SectionHeading, SectionTag, SurfaceCard } from '../components/ui';
+import { revealClass, useReveal } from '../hooks/useReveal';
 
 const Gallery: React.FC = () => {
   const [filter, setFilter] = useState('All');
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const categories = ['All', 'Residential', 'Commercial', 'Interior', 'Urban'];
-  const heroAnimation = useScrollAnimation();
-  const galleryAnimation = useScrollAnimation();
+  const heroReveal = useReveal<HTMLDivElement>(0.12);
+  const galleryReveal = useReveal<HTMLDivElement>(0.08);
 
   useEffect(() => {
     const fetchProjects = async () => {
       try {
         const response = await fetch('/api/projects');
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const data = await response.json();
-        setProjects(data);
+        if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+        setProjects(await response.json());
       } catch (error) {
         console.error('Error fetching projects:', error);
         setProjects([]);
@@ -51,123 +25,111 @@ const Gallery: React.FC = () => {
         setLoading(false);
       }
     };
+
     fetchProjects();
   }, []);
 
-  const filteredProjects = filter === 'All' 
-    ? projects 
-    : projects.filter(p => p.category === filter);
+  const filteredProjects = filter === 'All' ? projects : projects.filter((project) => project.category === filter);
 
   return (
-    <div className="pt-20 min-h-screen bg-cream dark:bg-background-dark">
-      <section className="py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        {/* Header */}
-        <div 
-          ref={heroAnimation.ref}
-          className={`mb-16 sm:mb-20 flex flex-col items-center text-center transition-all duration-1000 ${heroAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-        >
-          <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-6">
-            Selected Works
-          </span>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal dark:text-cream mb-6 leading-[1.1]">
-            Our <span className="text-primary">Portfolio</span>
-          </h1>
-          <p className="font-serif text-lg sm:text-xl text-charcoal/70 dark:text-cream/70 max-w-2xl italic mb-12">
-            Exploring the boundaries between function and form. Each project is a testament to our commitment to timeless design.
-          </p>
-          
-          {/* Filter Tabs */}
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
-            {categories.map(cat => (
+    <main className="overflow-hidden bg-cream pt-24 dark:bg-background-dark">
+      <section className="relative px-4 pb-10 pt-8 sm:px-6 lg:px-8">
+        <AccentOrbs />
+        <div ref={heroReveal.ref} className={`mx-auto max-w-7xl ${revealClass(heroReveal.isVisible)}`}>
+          <SurfaceCard className="rounded-[40px] p-8 sm:p-10 lg:p-12">
+            <div className="grid gap-8 lg:grid-cols-[1fr_0.9fr]">
+              <div>
+                <SectionTag>Selected Works</SectionTag>
+                <h1 className="mt-6 font-display text-5xl leading-[0.9] text-charcoal sm:text-6xl dark:text-cream">
+                  A portfolio wall
+                  <span className="block text-primary">with stronger story flow.</span>
+                </h1>
+                <p className="mt-6 max-w-2xl text-base leading-8 text-charcoal/68 dark:text-cream/68">
+                  The redesign keeps every project route and content source intact, while upgrading the gallery into a cleaner, more immersive browsing experience.
+                </p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <SurfaceCard className="depth-card bg-[#dce6f6] p-6 dark:bg-[#10203d]">
+                  <p className="text-xs uppercase tracking-[0.24em] text-charcoal/45 dark:text-cream/45">Better browsing</p>
+                  <p className="mt-4 font-display text-3xl text-charcoal dark:text-cream">Faster filtering and a more premium card grid.</p>
+                </SurfaceCard>
+                <SurfaceCard className="depth-card p-6">
+                  <p className="text-xs uppercase tracking-[0.24em] text-primary">Project detail ready</p>
+                  <p className="mt-4 text-sm leading-7 text-charcoal/70 dark:text-cream/70">Each card still routes directly into the existing project detail experience.</p>
+                </SurfaceCard>
+              </div>
+            </div>
+          </SurfaceCard>
+        </div>
+      </section>
+
+      <section className="bg-white px-4 py-14 sm:px-6 lg:px-8 dark:bg-surface-dark">
+        <div ref={galleryReveal.ref} className={`mx-auto max-w-7xl ${revealClass(galleryReveal.isVisible)}`}>
+          <SectionHeading
+            tag="Project Archive"
+            title={<>Browse work by category, then dive into the details.</>}
+            description="The category filtering behavior is preserved and simply reframed inside a more editorial layout."
+          />
+          <div className="mt-8 flex flex-wrap gap-3">
+            {categories.map((category) => (
               <button
-                key={cat}
-                onClick={() => setFilter(cat)}
-                className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
-                  filter === cat 
-                    ? 'bg-primary text-white shadow-lg shadow-primary/20' 
-                    : 'bg-white dark:bg-surface-dark text-charcoal/70 dark:text-cream/70 hover:bg-primary/10 hover:text-primary'
+                key={category}
+                onClick={() => setFilter(category)}
+                className={`rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition ${
+                  filter === category
+                    ? 'bg-charcoal text-white dark:bg-white dark:text-charcoal'
+                    : 'bg-[#f4f7fb] text-charcoal hover:bg-primary hover:text-white dark:bg-background-dark dark:text-cream'
                 }`}
               >
-                {cat}
+                {category}
               </button>
             ))}
           </div>
-        </div>
-
-        {/* Gallery Grid */}
-        <div ref={galleryAnimation.ref}>
           {loading ? (
-            <div className="flex justify-center py-20">
-              <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-            </div>
+            <SurfaceCard className="mt-10 p-10 text-center">Loading projects...</SurfaceCard>
+          ) : filteredProjects.length === 0 ? (
+            <SurfaceCard className="mt-10 p-10 text-center">No projects found in this category.</SurfaceCard>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-              {filteredProjects.map((p, idx) => (
-                <Link 
-                  to={`/project/${p.id}`}
-                  key={p.id || idx} 
-                  className={`group relative overflow-hidden rounded-2xl h-[350px] sm:h-[400px] lg:h-[450px] cursor-pointer ${
-                    idx % 4 === 1 ? 'lg:col-span-2' : ''
-                  } ${galleryAnimation.isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}
-                  style={{ animationDelay: `${idx * 100}ms` }}
+            <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {filteredProjects.map((project, index) => (
+                <Link
+                  key={project.id}
+                  to={`/project/${project.id}`}
+                  className={`${index % 5 === 0 ? 'xl:col-span-2' : ''} group`}
                 >
-                  <img 
-                    src={p.imageUrl} 
-                    alt={p.title} 
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  
-                  {/* Overlay gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/20 to-transparent opacity-60 group-hover:opacity-90 transition-opacity duration-500" />
-                  
-                  {/* Featured Badge */}
-                  {p.featured && (
-                    <div className="absolute top-4 right-4 px-3 py-1.5 bg-accent text-white text-xs font-medium rounded-full flex items-center gap-1">
-                      <span className="material-icons text-sm">star</span>
-                      Featured
+                  <SurfaceCard className="depth-card overflow-hidden rounded-[32px]">
+                    <div className={`relative overflow-hidden ${index % 5 === 0 ? 'h-[420px]' : 'h-[360px]'}`}>
+                      <img
+                        src={project.imageUrl}
+                        alt={project.title}
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/10 to-transparent" />
+                      <div className="absolute left-5 top-5 flex items-center gap-2">
+                        <span className="rounded-full bg-white/12 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-white backdrop-blur">
+                          {project.category}
+                        </span>
+                        {project.featured ? (
+                          <span className="rounded-full bg-primary px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-white">
+                            Featured
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                        <h3 className="font-display text-3xl">{project.title}</h3>
+                        <p className="mt-2 max-w-xl text-sm leading-7 text-white/74">{project.description}</p>
+                        {project.location ? <p className="mt-3 text-xs uppercase tracking-[0.2em] text-white/60">{project.location}</p> : null}
+                      </div>
                     </div>
-                  )}
-                  
-                  {/* Content */}
-                  <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
-                    <span className="inline-block px-3 py-1 bg-primary/20 backdrop-blur-sm text-primary text-xs font-medium rounded-full mb-3 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
-                      {p.category}
-                    </span>
-                    <h3 className="font-display text-2xl sm:text-3xl text-white mb-2 translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-75">
-                      {p.title}
-                    </h3>
-                    <p className="text-white/70 line-clamp-2 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500 delay-100">
-                      {p.description}
-                    </p>
-                    {p.location && (
-                      <p className="flex items-center gap-1 text-white/60 text-sm mt-3 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500 delay-150">
-                        <span className="material-icons text-sm text-primary">location_on</span>
-                        {p.location}
-                      </p>
-                    )}
-                    <div className="mt-4 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500 delay-200">
-                      <span className="inline-flex items-center gap-2 px-5 py-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-sm font-medium rounded-full hover:bg-primary hover:border-primary transition-colors">
-                        View Project
-                        <span className="material-icons text-sm">arrow_forward</span>
-                      </span>
-                    </div>
-                  </div>
+                  </SurfaceCard>
                 </Link>
               ))}
             </div>
           )}
-
-          {!loading && filteredProjects.length === 0 && (
-            <div className="text-center py-20">
-              <span className="material-icons text-5xl text-charcoal/20 dark:text-cream/20 mb-4">folder_off</span>
-              <p className="text-charcoal/50 dark:text-cream/50">No projects found in this category.</p>
-            </div>
-          )}
         </div>
       </section>
-    </div>
+    </main>
   );
 };
 

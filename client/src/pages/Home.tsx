@@ -1,294 +1,236 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-
-// Custom hook for scroll animations
-const useScrollAnimation = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  return { ref, isVisible };
-};
-
-// Animated architectural illustration SVG
-const ArchitecturalIllustration: React.FC = () => (
-  <svg viewBox="0 0 800 600" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-    {/* Building Main Structure */}
-    <g className="animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
-      <rect x="200" y="200" width="400" height="300" stroke="#D4AF37" strokeWidth="2" fill="none" className="draw-line is-visible" />
-      <rect x="220" y="220" width="80" height="100" stroke="#D4AF37" strokeWidth="1.5" fill="none" opacity="0.7" />
-      <rect x="320" y="220" width="80" height="100" stroke="#D4AF37" strokeWidth="1.5" fill="none" opacity="0.7" />
-      <rect x="420" y="220" width="80" height="100" stroke="#D4AF37" strokeWidth="1.5" fill="none" opacity="0.7" />
-      <rect x="520" y="220" width="60" height="280" stroke="#D4AF37" strokeWidth="1.5" fill="none" opacity="0.7" />
-    </g>
-    
-    {/* Trees and Nature Elements */}
-    <g className="animate-float" style={{ animationDelay: '0.5s' }}>
-      <ellipse cx="100" cy="420" rx="60" ry="80" stroke="#D4AF37" strokeWidth="1.5" fill="none" opacity="0.6" />
-      <line x1="100" y1="500" x2="100" y2="550" stroke="#D4AF37" strokeWidth="2" opacity="0.6" />
-    </g>
-    <g className="animate-float-delayed" style={{ animationDelay: '0.7s' }}>
-      <ellipse cx="700" cy="380" rx="70" ry="90" stroke="#D4AF37" strokeWidth="1.5" fill="none" opacity="0.6" />
-      <line x1="700" y1="470" x2="700" y2="530" stroke="#D4AF37" strokeWidth="2" opacity="0.6" />
-    </g>
-    
-    {/* Decorative Plants */}
-    <g className="animate-fade-in" style={{ animationDelay: '0.9s' }}>
-      <path d="M150 500 Q160 450 140 420 Q130 450 150 500" stroke="#D4AF37" strokeWidth="1.5" fill="none" opacity="0.7" />
-      <path d="M160 500 Q180 440 155 400 Q145 440 160 500" stroke="#D4AF37" strokeWidth="1.5" fill="none" opacity="0.7" />
-      <path d="M650 500 Q670 460 650 430 Q640 460 650 500" stroke="#D4AF37" strokeWidth="1.5" fill="none" opacity="0.7" />
-    </g>
-    
-    {/* Ground Line */}
-    <line x1="50" y1="500" x2="750" y2="500" stroke="#D4AF37" strokeWidth="2" opacity="0.4" className="animate-fade-in" style={{ animationDelay: '0.2s' }} />
-    
-    {/* Accent Circles */}
-    <circle cx="400" cy="150" r="30" stroke="#D4AF37" strokeWidth="1.5" fill="none" className="animate-scale-in" style={{ animationDelay: '1s' }} />
-    <circle cx="400" cy="150" r="20" stroke="#D4AF37" strokeWidth="1" fill="none" opacity="0.5" className="animate-scale-in" style={{ animationDelay: '1.1s' }} />
-  </svg>
-);
-
-// Floating decorative elements
-const FloatingElements: React.FC = () => (
-  <div className="absolute inset-0 overflow-hidden pointer-events-none">
-    <div className="absolute top-20 left-10 w-20 h-20 border border-primary/20 rounded-full animate-float" />
-    <div className="absolute top-40 right-20 w-32 h-32 border border-primary/20 rounded-full animate-float-delayed" />
-    <div className="absolute bottom-40 left-20 w-16 h-16 bg-primary/5 blob animate-float" style={{ animationDelay: '1s' }} />
-    <div className="absolute top-60 left-1/4 w-3 h-3 bg-primary/40 rounded-full animate-bounce-gentle" />
-    <div className="absolute top-32 right-1/3 w-2 h-2 bg-primary/40 rounded-full animate-bounce-gentle" style={{ animationDelay: '0.5s' }} />
-    <div className="absolute bottom-60 right-1/4 w-4 h-4 bg-primary/30 rounded-full animate-bounce-gentle" style={{ animationDelay: '1s' }} />
-  </div>
-);
+import { Project, Service } from '../types';
+import { AccentOrbs, DotPattern, MetricCard, SectionHeading, SectionTag, SurfaceCard } from '../components/ui';
+import { revealClass, useReveal } from '../hooks/useReveal';
 
 const Home: React.FC = () => {
-  const [mounted, setMounted] = useState(false);
-  const featuresAnimation = useScrollAnimation();
-  const statsAnimation = useScrollAnimation();
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [parallax, setParallax] = useState(0);
+  const heroReveal = useReveal<HTMLDivElement>(0.1);
+  const featuredReveal = useReveal<HTMLDivElement>(0.15);
+  const servicesReveal = useReveal<HTMLDivElement>(0.15);
+  const processReveal = useReveal<HTMLDivElement>(0.15);
 
   useEffect(() => {
-    setMounted(true);
+    const handleScroll = () => setParallax(window.scrollY * 0.08);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [projectRes, serviceRes] = await Promise.all([
+          fetch('/api/projects?featured=true&limit=4'),
+          fetch('/api/services'),
+        ]);
+
+        const featuredProjects = projectRes.ok ? await projectRes.json() : [];
+        const serviceData = serviceRes.ok ? await serviceRes.json() : [];
+
+        setProjects(featuredProjects);
+        setServices(serviceData.slice(0, 4));
+      } catch (error) {
+        console.error('Error loading homepage data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
   }, []);
 
   return (
-    <main className="relative w-full min-h-screen bg-cream dark:bg-background-dark overflow-hidden">
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center pt-20 lg:pt-0">
-        <FloatingElements />
-        
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-30 dark:opacity-10">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, #7C9A82 1px, transparent 0)`,
-            backgroundSize: '40px 40px'
-          }} />
-        </div>
-
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-0">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center min-h-[80vh]">
-            {/* Left Content */}
-            <div className={`space-y-8 ${mounted ? 'opacity-100' : 'opacity-0'} transition-opacity duration-1000`}>
-              {/* Badge */}
-              <div className={`inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full ${mounted ? 'animate-fade-in-down' : ''}`}>
-                <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-                <span className="text-xs font-medium text-primary uppercase tracking-wider">Architecture Studio</span>
-              </div>
-              
-              {/* Main Heading */}
-              <div className="space-y-2">
-                <h1 className={`font-body font-light text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-charcoal dark:text-cream tracking-[0.15em] sm:tracking-[0.2em] md:tracking-[0.3em] leading-tight uppercase ${mounted ? 'animate-fade-in-up' : ''}`}>
-                  CREATE<span className="text-primary text-3xl sm:text-4xl md:text-5xl lg:text-6xl mx-1 sm:mx-2">X</span>ARC<span className="text-primary text-3xl sm:text-4xl md:text-5xl lg:text-6xl">H</span>ITECTS
-                </h1>
-              </div>
-              
-              {/* Description */}
-              <p className={`font-serif italic text-lg sm:text-xl text-charcoal/70 dark:text-cream/70 max-w-md leading-relaxed ${mounted ? 'animate-fade-in-up delay-300' : ''}`}>
-                — You dream, We create. —
-              </p>
-              
-              {/* CTA Buttons */}
-              <div className={`flex flex-wrap gap-4 ${mounted ? 'animate-fade-in-up delay-400' : ''}`}>
-                <Link 
-                  to="/gallery" 
-                  className="group relative px-8 py-4 bg-primary text-white font-medium rounded-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-primary/30"
-                >
-                  <span className="relative z-10 flex items-center gap-2">
-                    Explore
-                    <span className="material-icons text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                  </span>
-                  <div className="absolute inset-0 bg-primary-dark transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300" />
-                </Link>
-                <Link 
-                  to="/contact" 
-                  className="px-8 py-4 border-2 border-charcoal/20 dark:border-cream/20 text-charcoal dark:text-cream font-medium rounded-full hover:border-primary hover:text-primary transition-all duration-300"
-                >
-                  Get Started
-                </Link>
-              </div>
-              
-              {/* Quick Stats */}
-              <div className={`flex gap-8 pt-8 border-t border-charcoal/10 dark:border-cream/10 ${mounted ? 'animate-fade-in-up delay-500' : ''}`}>
-                <div>
-                  <span className="block text-3xl font-display font-bold text-primary">15+</span>
-                  <span className="text-sm text-charcoal/60 dark:text-cream/60">Projects</span>
-                </div>
-                <div>
-                  <span className="block text-3xl font-display font-bold text-primary">100%</span>
-                  <span className="text-sm text-charcoal/60 dark:text-cream/60">Satisfaction</span>
-                </div>
-                <div>
-                  <span className="block text-3xl font-display font-bold text-primary">2+</span>
-                  <span className="text-sm text-charcoal/60 dark:text-cream/60">Awards</span>
-                </div>
-              </div>
-            </div>
-            
-            {/* Right Illustration */}
-            <div className={`relative ${mounted ? 'animate-fade-in-left delay-300' : 'opacity-0'}`}>
-              <div className="relative aspect-square max-w-lg mx-auto">
-                {/* Decorative background blob */}
-                <div className="absolute inset-0 bg-primary/5 blob transform -rotate-12" />
-                <div className="absolute inset-4 bg-sand/50 dark:bg-surface-dark/50 blob transform rotate-6" />
-                
-                {/* Illustration */}
-                <div className="relative z-10 p-8">
-                  <ArchitecturalIllustration />
-                </div>
-                
-                {/* Floating accent card */}
-                <div className="absolute -bottom-4 -left-4 bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-xl animate-float">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                      <span className="material-icons text-primary">architecture</span>
-                    </div>
-                    <div>
-                      <p className="text-xs text-charcoal/60 dark:text-cream/60">Premium</p>
-                      <p className="font-medium text-charcoal dark:text-cream">Design</p>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Floating accent card 2 */}
-                <div className="absolute -top-4 -right-4 bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-xl animate-float-delayed">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                      <span className="material-icons text-primary">star</span>
-                    </div>
-                    <div>
-                      <p className="text-xs text-charcoal/60 dark:text-cream/60">Award</p>
-                      <p className="font-medium text-charcoal dark:text-cream">Winning</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce-gentle">
-          <div className="flex flex-col items-center gap-2">
-            <span className="text-xs text-charcoal/40 dark:text-cream/40 uppercase tracking-widest">Scroll</span>
-            <span className="material-icons text-primary animate-bounce">expand_more</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-surface-dark">
-        <div 
-          ref={featuresAnimation.ref}
-          className={`max-w-7xl mx-auto transition-all duration-1000 ${featuresAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-        >
-          <div className="text-center mb-16">
-            <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-4">
-              Our Expertise
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-charcoal dark:text-cream mb-4">
-              What We <span className="text-primary">Offer</span>
-            </h2>
-            <p className="text-charcoal/60 dark:text-cream/60 max-w-2xl mx-auto">
-              From initial concept to final construction, we provide comprehensive architectural solutions.
-            </p>
-          </div>
-          
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              { icon: 'home_work', title: 'Residential Design', desc: 'Custom homes that reflect your lifestyle and aspirations.' },
-              { icon: 'apartment', title: 'Commercial Projects', desc: 'Innovative spaces that drive business success.' },
-              { icon: 'nature', title: 'Landscape Planning', desc: 'Harmonious outdoor environments that complement architecture.' },
-              { icon: 'view_in_ar', title: '3D Visualization', desc: 'Experience your project before construction begins.' },
-              { icon: 'engineering', title: 'Construction Management', desc: 'Expert oversight from groundbreaking to completion.' },
-              { icon: 'chair', title: 'Interior Design', desc: 'Thoughtfully curated spaces that inspire daily living.' },
-            ].map((feature, idx) => (
-              <div 
-                key={idx}
-                className={`group p-8 bg-cream dark:bg-background-dark rounded-2xl border border-transparent hover:border-primary/20 transition-all duration-500 hover:shadow-xl ${featuresAnimation.isVisible ? 'animate-fade-in-up' : ''}`}
-                style={{ animationDelay: `${idx * 100}ms` }}
-              >
-                <div className="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-primary group-hover:scale-110 transition-all duration-300">
-                  <span className="material-icons text-2xl text-primary group-hover:text-white transition-colors">{feature.icon}</span>
-                </div>
-                <h3 className="font-display text-xl text-charcoal dark:text-cream mb-3 group-hover:text-primary transition-colors">{feature.title}</h3>
-                <p className="text-charcoal/60 dark:text-cream/60 leading-relaxed">{feature.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section 
-        ref={statsAnimation.ref}
-        className="py-24 px-4 sm:px-6 lg:px-8 bg-primary relative overflow-hidden"
-      >
-        {/* Decorative elements */}
-        <div className="absolute top-0 left-0 w-64 h-64 bg-white/5 rounded-full -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-white/5 rounded-full translate-x-1/3 translate-y-1/3" />
-        
-        <div className={`max-w-4xl mx-auto text-center relative z-10 transition-all duration-1000 ${statsAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-white mb-6">
-            Ready to Build Your Dream?
-          </h2>
-          <p className="text-white/80 text-lg mb-10 max-w-2xl mx-auto">
-            Let's create something extraordinary together. Our team is ready to bring your vision to life.
-          </p>
-          <Link 
-            to="/contact"
-            className="inline-flex items-center gap-2 px-10 py-5 bg-white text-primary font-medium rounded-full hover:bg-cream transition-all duration-300 hover:shadow-2xl hover:scale-105"
+    <main className="overflow-hidden bg-cream pt-24 text-charcoal dark:bg-background-dark dark:text-cream">
+      <section className="relative px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+        <AccentOrbs />
+        <div className="mx-auto max-w-7xl">
+          <div
+            ref={heroReveal.ref}
+            className={`perspective-scene relative grid gap-6 lg:grid-cols-[1.08fr_0.92fr] ${revealClass(heroReveal.isVisible)}`}
           >
-            Start Your Project
-            <span className="material-icons">arrow_forward</span>
-          </Link>
+            <div
+              className="noise-panel rounded-[40px] border border-charcoal/10 bg-white px-6 py-8 shadow-[0_28px_80px_rgba(3,7,24,0.1)] sm:px-8 sm:py-10 lg:px-12 lg:py-14 dark:border-white/10 dark:bg-surface-dark"
+              style={{ transform: `translate3d(0, ${parallax * -0.12}px, 0)` }}
+            >
+              <div className="absolute right-8 top-8 hidden h-24 w-24 rounded-[28px] border border-primary/20 bg-primary/10 lg:block" />
+              <SectionTag>Architecture Studio</SectionTag>
+              <h1 className="mt-6 max-w-3xl font-display text-5xl leading-[0.88] sm:text-6xl lg:text-7xl">
+                Build the
+                <span className="block text-primary">next landmark</span>
+                without losing the
+                <span className="block">human touch.</span>
+              </h1>
+              <p className="mt-6 max-w-2xl text-base leading-8 text-charcoal/72 dark:text-cream/84">
+                CreateX Architects turns residential, commercial, and interior ideas into crafted spaces that feel bold, functional, and grounded in real life.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <Link to="/gallery" className="rounded-full bg-charcoal px-7 py-4 text-sm font-semibold uppercase tracking-[0.18em] text-white transition hover:-translate-y-0.5 hover:bg-primary hover:text-charcoal dark:bg-white dark:text-charcoal">
+                  Explore Projects
+                </Link>
+                <Link to="/contact" className="rounded-full border border-charcoal/15 bg-[#f8f4ea] px-7 py-4 text-sm font-semibold uppercase tracking-[0.18em] text-charcoal transition hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-white dark:border-white/12 dark:bg-white/5 dark:text-cream dark:hover:text-white">
+                  Start a Consultation
+                </Link>
+              </div>
+              <div className="mt-10 grid gap-4 sm:grid-cols-3">
+                <MetricCard value="15+" label="Projects Delivered" />
+                <MetricCard value="100%" label="Client Focus" accent="text-[#1434a4]" />
+                <MetricCard value="2+" label="Awards Earned" accent="text-[#1a7f5a]" />
+              </div>
+            </div>
+
+            <div className="grid gap-6" style={{ transform: `translate3d(0, ${parallax * 0.16}px, 0)` }}>
+              <SurfaceCard className="depth-card perspective-scene relative overflow-hidden rounded-[36px] bg-[linear-gradient(135deg,#0b1730_0%,#1434a4_100%)] p-6 text-white">
+                <DotPattern className="opacity-15" />
+                <div className="relative z-10 animate-tilt-pan">
+                  <div className="mb-10 flex items-start justify-between gap-4">
+                    <div className="depth-layer-1">
+                      <p className="text-xs uppercase tracking-[0.28em] text-white/65">Vision Board</p>
+                      <h2 className="mt-3 font-display text-3xl leading-tight">Miro-inspired energy, tailored for architecture.</h2>
+                    </div>
+                    <div className="depth-layer-2 rounded-[26px] border border-white/18 bg-white/14 px-4 py-3 text-right backdrop-blur">
+                      <p className="text-[11px] uppercase tracking-[0.24em] text-white/82">Now booking</p>
+                      <p className="mt-2 font-semibold">2026 projects</p>
+                    </div>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="depth-layer-2 rounded-[28px] bg-white text-charcoal p-5 shadow-xl">
+                      <p className="text-xs uppercase tracking-[0.24em] text-charcoal/68">Design Stack</p>
+                      <div className="mt-4 space-y-3">
+                        {['Architecture', 'Interiors', 'Landscape', 'Execution'].map((item) => (
+                          <div key={item} className="flex items-center justify-between rounded-2xl bg-[#f5f7fb] px-4 py-3 text-sm font-semibold">
+                            <span>{item}</span>
+                            <span className="material-icons text-base text-primary">north_east</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="depth-layer-1 rounded-[28px] border border-white/18 bg-white/14 p-5 backdrop-blur">
+                      <p className="text-xs uppercase tracking-[0.24em] text-white/84">Studio Notes</p>
+                      <p className="mt-4 font-serif text-2xl">“You dream, We create.”</p>
+                      <div className="mt-6 space-y-3 text-sm text-white/92">
+                        <div className="rounded-2xl bg-white/10 px-4 py-3">Concepts that stay practical.</div>
+                        <div className="rounded-2xl bg-white/10 px-4 py-3">Material-led design language.</div>
+                        <div className="rounded-2xl bg-white/10 px-4 py-3">Client collaboration from first sketch to handover.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </SurfaceCard>
+
+              <div className="grid gap-6 sm:grid-cols-2">
+                <SurfaceCard className="depth-card p-6">
+                  <p className="text-xs uppercase tracking-[0.24em] text-charcoal/60 dark:text-cream/55">Why clients choose us</p>
+                  <p className="mt-4 font-display text-3xl">Clear direction. Layered details. Built-in warmth.</p>
+                </SurfaceCard>
+                <SurfaceCard className="depth-card bg-[#dfe8f8] p-6 dark:bg-[#10203d]">
+                  <p className="text-xs uppercase tracking-[0.24em] text-charcoal/60 dark:text-cream/55">Project rhythm</p>
+                  <p className="mt-4 text-sm leading-7 text-charcoal/80 dark:text-cream/78">
+                    Strategy, design development, visualization, and execution support presented through a cleaner client journey.
+                  </p>
+                </SurfaceCard>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Footer Quote */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-cream dark:bg-background-dark">
-        <div className="max-w-4xl mx-auto text-center">
-          <blockquote className="font-serif italic text-2xl sm:text-3xl text-charcoal/80 dark:text-cream/80 leading-relaxed">
-            "You dream, <span className="text-primary font-medium not-italic">We create.</span>"
-          </blockquote>
-          <div className="mt-6 flex items-center justify-center gap-4">
-            <div className="w-12 h-px bg-primary/30" />
-            <span className="text-sm text-charcoal/50 dark:text-cream/50 uppercase tracking-widest">CreateX Architects</span>
-            <div className="w-12 h-px bg-primary/30" />
+      <section className="px-4 py-16 sm:px-6 lg:px-8">
+        <div ref={featuredReveal.ref} className={`mx-auto max-w-7xl ${revealClass(featuredReveal.isVisible)}`}>
+          <SectionHeading
+            tag="Selected Works"
+            title={<>Featured projects with bold form and real-world clarity.</>}
+            description="The portfolio keeps your existing project content intact, but frames the best work in a stronger editorial layout."
+          />
+          <div className="mt-10 grid gap-6 lg:grid-cols-12">
+            {loading ? (
+              <SurfaceCard className="lg:col-span-12 p-10 text-center">Loading featured projects...</SurfaceCard>
+            ) : (
+              projects.slice(0, 4).map((project, index) => (
+                <Link
+                  key={project.id}
+                  to={`/project/${project.id}`}
+                  className={`group relative overflow-hidden rounded-[32px] ${
+                    index === 0 ? 'lg:col-span-7 lg:row-span-2 min-h-[420px]' : 'lg:col-span-5 min-h-[260px]'
+                  }`}
+                >
+                  <img
+                    src={project.imageUrl}
+                    alt={project.title}
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/20 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                    <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.24em] text-white/80 backdrop-blur">
+                      {project.category}
+                    </span>
+                    <h3 className="mt-3 font-display text-3xl">{project.title}</h3>
+                    <p className="mt-2 max-w-xl text-sm leading-7 text-white/72">{project.description}</p>
+                  </div>
+                </Link>
+              ))
+            )}
           </div>
+        </div>
+      </section>
+
+      <section className="bg-white px-4 py-16 sm:px-6 lg:px-8 dark:bg-surface-dark">
+        <div ref={servicesReveal.ref} className={`mx-auto max-w-7xl ${revealClass(servicesReveal.isVisible)}`}>
+          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+            <SectionHeading
+              tag="Capabilities"
+              title={<>A modular service system that moves from sketch to site.</>}
+              description="Every core offering remains on the website, but the experience becomes easier to scan and more premium to explore."
+            />
+            <div className="grid gap-5 md:grid-cols-2">
+              {services.map((service, index) => (
+                <SurfaceCard key={service.id} className={`depth-card p-6 ${index % 2 === 1 ? 'md:translate-y-8' : ''}`}>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                    <span className="material-symbols-outlined">{service.icon}</span>
+                  </div>
+                  <h3 className="mt-5 font-display text-2xl">{service.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-charcoal/68 dark:text-cream/68">{service.description}</p>
+                </SurfaceCard>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="relative px-4 py-16 sm:px-6 lg:px-8">
+        <div ref={processReveal.ref} className={`mx-auto max-w-7xl ${revealClass(processReveal.isVisible)}`}>
+          <SurfaceCard className="overflow-hidden rounded-[40px] bg-[linear-gradient(135deg,#030718_0%,#0b1730_60%,#1434a4_120%)] p-8 text-white sm:p-10 lg:p-12">
+            <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+              <div>
+                <SectionTag tone="light">The CreateX Process</SectionTag>
+                <h2 className="mt-5 font-display text-4xl sm:text-5xl">3D motion, layered storytelling, and practical delivery.</h2>
+                <p className="mt-5 max-w-xl text-sm leading-7 text-white/72">
+                  The redesigned site uses depth cards, parallax-inspired composition, and stronger section motion to create a richer journey without changing how users contact or navigate the studio.
+                </p>
+                <Link to="/contact" className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-charcoal transition hover:bg-primary">
+                  Book a Meeting
+                </Link>
+              </div>
+              <div className="grid gap-4 md:grid-cols-3">
+                {[
+                  ['01', 'Discover', 'Understand the vision, site, users, and constraints.'],
+                  ['02', 'Design', 'Shape form, material, interiors, and visualization.'],
+                  ['03', 'Deliver', 'Support execution with practical detail and coordination.'],
+                ].map(([step, title, body]) => (
+                  <div key={step} className="depth-card rounded-[28px] border border-white/12 bg-white/8 p-5 backdrop-blur">
+                    <p className="text-xs uppercase tracking-[0.26em] text-white/58">{step}</p>
+                    <h3 className="mt-3 font-display text-2xl">{title}</h3>
+                    <p className="mt-3 text-sm leading-7 text-white/72">{body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </SurfaceCard>
         </div>
       </section>
     </main>

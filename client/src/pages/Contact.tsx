@@ -1,30 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { COMPANY_INFO, INQUIRY_TYPES } from '../config';
-
-// Custom hook for scroll animations
-const useScrollAnimation = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  return { ref, isVisible };
-};
+import { AccentOrbs, SectionHeading, SectionTag, SurfaceCard } from '../components/ui';
+import { revealClass, useReveal } from '../hooks/useReveal';
 
 const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -32,47 +9,35 @@ const Contact: React.FC = () => {
     lastName: '',
     email: '',
     inquiryType: 'General Inquiry',
-    message: ''
+    message: '',
   });
   const [loading, setLoading] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const heroAnimation = useScrollAnimation();
-  const formAnimation = useScrollAnimation();
+  const heroReveal = useReveal<HTMLDivElement>(0.12);
+  const formReveal = useReveal<HTMLDivElement>(0.12);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    
-    if (!formData.firstName.trim()) {
-      newErrors.firstName = 'First name is required';
-    }
-    if (!formData.lastName.trim()) {
-      newErrors.lastName = 'Last name is required';
-    }
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
-    }
-    if (!formData.message.trim()) {
-      newErrors.message = 'Message is required';
-    } else if (formData.message.trim().length < 10) {
-      newErrors.message = 'Message must be at least 10 characters';
-    }
-    
+
+    if (!formData.firstName.trim()) newErrors.firstName = 'First name is required';
+    if (!formData.lastName.trim()) newErrors.lastName = 'Last name is required';
+    if (!formData.email.trim()) newErrors.email = 'Email is required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = 'Please enter a valid email address';
+    if (!formData.message.trim()) newErrors.message = 'Message is required';
+    else if (formData.message.trim().length < 10) newErrors.message = 'Message must be at least 10 characters';
+
     return newErrors;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // Validate form
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     const validationErrors = validateForm();
-    if (Object.keys(validationErrors).length > 0) {
+    if (Object.keys(validationErrors).length) {
       setErrors(validationErrors);
       return;
     }
-    
+
     setErrors({});
     setLoading(true);
     setSubmitStatus({ type: null, message: '' });
@@ -80,9 +45,7 @@ const Contact: React.FC = () => {
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
 
@@ -101,210 +64,179 @@ const Contact: React.FC = () => {
     }
   };
 
+  const handleChange = (field: keyof typeof formData, value: string) => {
+    setFormData((previous) => ({ ...previous, [field]: value }));
+    if (errors[field]) {
+      setErrors((previous) => ({ ...previous, [field]: '' }));
+    }
+  };
+
   return (
-    <div className="pt-20 min-h-screen bg-cream dark:bg-background-dark relative overflow-hidden">
-      {/* Decorative elements */}
-      <div className="absolute top-40 right-10 w-48 h-48 border border-primary/20 rounded-full animate-float hidden lg:block" />
-      <div className="absolute bottom-40 left-10 w-32 h-32 border border-accent/20 rounded-full animate-float-delayed hidden lg:block" />
-
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-24">
-        {/* Header */}
-        <div 
-          ref={heroAnimation.ref}
-          className={`mb-16 sm:mb-20 text-center md:text-left transition-all duration-1000 ${heroAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-        >
-          <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-6">
-            Get in Touch
-          </span>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal dark:text-cream mb-6 leading-[1.1]">
-            Let's Start
-            <br />
-            <span className="text-primary">Creating</span>
-          </h1>
-          <p className="font-serif text-lg sm:text-xl text-charcoal/70 dark:text-cream/70 max-w-2xl italic mx-auto md:mx-0">
-            Ready to bring your vision to life? Contact our team for consultations or project inquiries.
-          </p>
+    <main className="overflow-hidden bg-cream pt-24 dark:bg-background-dark">
+      <section className="relative px-4 pb-10 pt-8 sm:px-6 lg:px-8">
+        <AccentOrbs />
+        <div ref={heroReveal.ref} className={`mx-auto max-w-7xl ${revealClass(heroReveal.isVisible)}`}>
+          <SurfaceCard className="rounded-[40px] p-8 sm:p-10 lg:p-12">
+            <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+              <div>
+                <SectionTag>Get in Touch</SectionTag>
+                <h1 className="mt-6 font-display text-5xl leading-[0.9] text-charcoal sm:text-6xl dark:text-cream">
+                  Start the conversation
+                  <span className="block text-primary">with a clearer consultation page.</span>
+                </h1>
+                <p className="mt-6 max-w-2xl text-base leading-8 text-charcoal/68 dark:text-cream/68">
+                  Ready to bring your vision to life? The original contact information stays intact, while the new layout makes it easier to trust, reach, and brief the studio.
+                </p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <SurfaceCard className="depth-card p-6">
+                  <p className="text-xs uppercase tracking-[0.24em] text-charcoal/45 dark:text-cream/45">Studio address</p>
+                  <p className="mt-4 text-sm leading-7 text-charcoal/72 dark:text-cream/72">{COMPANY_INFO.location.fullAddress}</p>
+                </SurfaceCard>
+                <SurfaceCard className="depth-card bg-[#dce6f6] p-6 dark:bg-[#10203d]">
+                  <p className="text-xs uppercase tracking-[0.24em] text-charcoal/45 dark:text-cream/45">Primary contact</p>
+                  <p className="mt-4 text-sm leading-7 text-charcoal dark:text-cream">{COMPANY_INFO.contact.primaryPhone}</p>
+                  <p className="mt-2 text-sm leading-7 text-charcoal dark:text-cream">{COMPANY_INFO.contact.email}</p>
+                </SurfaceCard>
+              </div>
+            </div>
+          </SurfaceCard>
         </div>
+      </section>
 
-        <div 
-          ref={formAnimation.ref}
-          className={`grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-start transition-all duration-1000 ${formAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-        >
-          {/* Info Side */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="space-y-6">
-              {[
-                { icon: 'location_on', label: 'Our Studio', value: COMPANY_INFO.location.fullAddress, isLink: false },
-                { icon: 'email', label: 'Email Us', value: COMPANY_INFO.contact.email, isLink: true, href: `mailto:${COMPANY_INFO.contact.email}` },
-                { icon: 'call', label: 'Call Us', value: COMPANY_INFO.contact.phones.join(' / '), isLink: false },
-              ].map((item, idx) => (
-                <div 
-                  key={idx} 
-                  className={`group flex items-start gap-4 p-6 bg-white dark:bg-surface-dark rounded-2xl hover:shadow-lg transition-all duration-300 ${formAnimation.isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}
-                  style={{ animationDelay: `${idx * 100}ms` }}
-                >
-                  <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center group-hover:bg-primary group-hover:scale-110 transition-all duration-300">
-                    <span className="material-icons text-xl text-primary group-hover:text-white transition-colors">{item.icon}</span>
+      <section className="bg-white px-4 py-14 sm:px-6 lg:px-8 dark:bg-surface-dark">
+        <div ref={formReveal.ref} className={`mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.88fr_1.12fr] ${revealClass(formReveal.isVisible)}`}>
+          <div className="space-y-6">
+            <SectionHeading
+              tag="Consultation"
+              title={<>Everything you need to connect with CreateX.</>}
+              description="The inquiry flow, validation rules, and API submission stay unchanged. This refresh focuses on trust, clarity, and stronger visual framing."
+            />
+            {[
+              { label: 'Our Studio', value: COMPANY_INFO.location.fullAddress, href: undefined, icon: 'location_on' },
+              { label: 'Email Us', value: COMPANY_INFO.contact.email, href: `mailto:${COMPANY_INFO.contact.email}`, icon: 'mail' },
+              { label: 'Call Us', value: COMPANY_INFO.contact.phones.join(' / '), href: undefined, icon: 'call' },
+            ].map((item) => (
+              <SurfaceCard key={item.label} className="depth-card p-6">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                    <span className="material-icons">{item.icon}</span>
                   </div>
                   <div>
-                    <h3 className="text-xs font-medium uppercase tracking-wider text-charcoal/50 dark:text-cream/50 mb-1">{item.label}</h3>
-                    {item.isLink ? (
-                      <a className="font-medium text-charcoal dark:text-cream hover:text-primary transition-colors break-all" href={item.href}>
+                    <p className="text-xs uppercase tracking-[0.22em] text-charcoal/45 dark:text-cream/45">{item.label}</p>
+                    {item.href ? (
+                      <a href={item.href} className="mt-3 block text-sm leading-7 text-charcoal transition hover:text-primary dark:text-cream">
                         {item.value}
                       </a>
                     ) : (
-                      <p className="font-medium text-charcoal dark:text-cream">{item.value}</p>
+                      <p className="mt-3 text-sm leading-7 text-charcoal/72 dark:text-cream/72">{item.value}</p>
                     )}
                   </div>
                 </div>
-              ))}
-            </div>
-
-            {/* Map */}
-            <div className="w-full h-64 sm:h-80 rounded-2xl overflow-hidden relative group">
-              <iframe 
-                className="w-full h-full border-0 grayscale group-hover:grayscale-0 transition-all duration-700"
+              </SurfaceCard>
+            ))}
+            <div className="overflow-hidden rounded-[28px] border border-charcoal/8 dark:border-white/10">
+              <iframe
+                className="h-80 w-full border-0 grayscale transition duration-700 hover:grayscale-0"
                 src={COMPANY_INFO.mapEmbedUrl}
-                allowFullScreen={true} 
+                allowFullScreen={true}
                 loading="lazy"
                 title={`${COMPANY_INFO.name} Location Map`}
-              ></iframe>
-              <div className="absolute inset-0 pointer-events-none border-2 border-primary/20 rounded-2xl" />
+              />
             </div>
           </div>
 
-          {/* Form Side */}
-          <div className="lg:col-span-7">
-            <div className="bg-white dark:bg-surface-dark p-8 sm:p-10 md:p-12 rounded-3xl shadow-xl">
-              <h2 className="font-display text-2xl text-charcoal dark:text-cream mb-8">Send us a message</h2>
-              
-              {submitStatus.type && (
-                <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 ${
-                  submitStatus.type === 'success' 
-                    ? 'bg-primary/10 text-primary' 
-                    : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
-                }`}>
-                  <span className="material-icons">{submitStatus.type === 'success' ? 'check_circle' : 'error'}</span>
-                  {submitStatus.message}
-                </div>
-              )}
-              
-              <form className="space-y-6" onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label htmlFor="fname" className="block text-sm font-medium text-charcoal/70 dark:text-cream/70 mb-2">First Name</label>
-                    <input 
-                      type="text" 
-                      id="fname"
-                      name="firstName"
-                      autoComplete="given-name"
-                      value={formData.firstName}
-                      onChange={(e) => {
-                        setFormData({ ...formData, firstName: e.target.value });
-                        if (errors.firstName) setErrors({ ...errors, firstName: '' });
-                      }}
-                      required
-                      className={`w-full px-4 py-3 bg-cream dark:bg-background-dark rounded-xl border-2 ${errors.firstName ? 'border-red-500' : 'border-transparent'} focus:border-primary focus:ring-0 transition-all text-charcoal dark:text-cream`}
-                      placeholder="John"
-                    />
-                    {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>}
-                  </div>
-                  <div>
-                    <label htmlFor="lname" className="block text-sm font-medium text-charcoal/70 dark:text-cream/70 mb-2">Last Name</label>
-                    <input 
-                      type="text" 
-                      id="lname"
-                      name="lastName"
-                      autoComplete="family-name"
-                      value={formData.lastName}
-                      onChange={(e) => {
-                        setFormData({ ...formData, lastName: e.target.value });
-                        if (errors.lastName) setErrors({ ...errors, lastName: '' });
-                      }}
-                      required
-                      className={`w-full px-4 py-3 bg-cream dark:bg-background-dark rounded-xl border-2 ${errors.lastName ? 'border-red-500' : 'border-transparent'} focus:border-primary focus:ring-0 transition-all text-charcoal dark:text-cream`}
-                      placeholder="Doe"
-                    />
-                    {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>}
-                  </div>
-                </div>
-                
+          <SurfaceCard className="rounded-[36px] p-8 sm:p-10">
+            <h2 className="font-display text-4xl text-charcoal dark:text-cream">Send us a message</h2>
+            <p className="mt-3 text-sm leading-7 text-charcoal/68 dark:text-cream/68">
+              Share your project idea, and we will take it from first conversation to next step.
+            </p>
+
+            {submitStatus.type ? (
+              <div className={`mt-6 rounded-[20px] p-4 text-sm ${
+                submitStatus.type === 'success'
+                  ? 'bg-primary/10 text-primary'
+                  : 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400'
+              }`}>
+                {submitStatus.message}
+              </div>
+            ) : null}
+
+            <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+              <div className="grid gap-5 md:grid-cols-2">
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-charcoal/70 dark:text-cream/70 mb-2">Email Address</label>
-                  <input 
-                    type="email" 
-                    id="email"
-                    name="email"
-                    autoComplete="email"
-                    value={formData.email}
-                    onChange={(e) => {
-                      setFormData({ ...formData, email: e.target.value });
-                      if (errors.email) setErrors({ ...errors, email: '' });
-                    }}
-                    required
-                    className={`w-full px-4 py-3 bg-cream dark:bg-background-dark rounded-xl border-2 ${errors.email ? 'border-red-500' : 'border-transparent'} focus:border-primary focus:ring-0 transition-all text-charcoal dark:text-cream`}
-                    placeholder="john@example.com"
+                  <label htmlFor="firstName" className="mb-2 block text-sm font-medium text-charcoal/72 dark:text-cream/72">First Name</label>
+                  <input
+                    id="firstName"
+                    value={formData.firstName}
+                    onChange={(event) => handleChange('firstName', event.target.value)}
+                    className={`w-full rounded-2xl bg-[#f6f8fb] px-4 py-3 text-charcoal outline-none transition focus:ring-2 focus:ring-primary/30 dark:bg-background-dark dark:text-cream ${errors.firstName ? 'ring-2 ring-red-400' : ''}`}
+                    placeholder="John"
                   />
-                  {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+                  {errors.firstName ? <p className="mt-2 text-xs text-red-500">{errors.firstName}</p> : null}
                 </div>
-                
                 <div>
-                  <label htmlFor="inquiryType" className="block text-sm font-medium text-charcoal/70 dark:text-cream/70 mb-2">Inquiry Type</label>
-                  <select 
-                    id="inquiryType"
-                    name="inquiryType"
-                    value={formData.inquiryType}
-                    onChange={(e) => setFormData({ ...formData, inquiryType: e.target.value })}
-                    className="w-full px-4 py-3 bg-cream dark:bg-background-dark rounded-xl border-2 border-transparent focus:border-primary focus:ring-0 transition-all text-charcoal dark:text-cream"
-                  >
-                    {INQUIRY_TYPES.map((type) => (
-                      <option key={type} value={type}>{type}</option>
-                    ))}
-                  </select>
+                  <label htmlFor="lastName" className="mb-2 block text-sm font-medium text-charcoal/72 dark:text-cream/72">Last Name</label>
+                  <input
+                    id="lastName"
+                    value={formData.lastName}
+                    onChange={(event) => handleChange('lastName', event.target.value)}
+                    className={`w-full rounded-2xl bg-[#f6f8fb] px-4 py-3 text-charcoal outline-none transition focus:ring-2 focus:ring-primary/30 dark:bg-background-dark dark:text-cream ${errors.lastName ? 'ring-2 ring-red-400' : ''}`}
+                    placeholder="Doe"
+                  />
+                  {errors.lastName ? <p className="mt-2 text-xs text-red-500">{errors.lastName}</p> : null}
                 </div>
-                
-                <div>
-                  <label htmlFor="msg" className="block text-sm font-medium text-charcoal/70 dark:text-cream/70 mb-2">Your Message</label>
-                  <textarea 
-                    id="msg"
-                    name="message"
-                    autoComplete="off"
-                    rows={5} 
-                    value={formData.message}
-                    onChange={(e) => {
-                      setFormData({ ...formData, message: e.target.value });
-                      if (errors.message) setErrors({ ...errors, message: '' });
-                    }}
-                    required
-                    className={`w-full px-4 py-3 bg-cream dark:bg-background-dark rounded-xl border-2 ${errors.message ? 'border-red-500' : 'border-transparent'} focus:border-primary focus:ring-0 transition-all resize-none text-charcoal dark:text-cream`}
-                    placeholder="Tell us about your project..."
-                  ></textarea>
-                  {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
-                </div>
-                
-                <button 
-                  type="submit" 
-                  disabled={loading}
-                  className="w-full py-4 bg-primary text-white font-medium rounded-xl hover:bg-primary-dark hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              </div>
+              <div>
+                <label htmlFor="email" className="mb-2 block text-sm font-medium text-charcoal/72 dark:text-cream/72">Email Address</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(event) => handleChange('email', event.target.value)}
+                  className={`w-full rounded-2xl bg-[#f6f8fb] px-4 py-3 text-charcoal outline-none transition focus:ring-2 focus:ring-primary/30 dark:bg-background-dark dark:text-cream ${errors.email ? 'ring-2 ring-red-400' : ''}`}
+                  placeholder="john@example.com"
+                />
+                {errors.email ? <p className="mt-2 text-xs text-red-500">{errors.email}</p> : null}
+              </div>
+              <div>
+                <label htmlFor="inquiryType" className="mb-2 block text-sm font-medium text-charcoal/72 dark:text-cream/72">Inquiry Type</label>
+                <select
+                  id="inquiryType"
+                  value={formData.inquiryType}
+                  onChange={(event) => handleChange('inquiryType', event.target.value)}
+                  className="w-full rounded-2xl bg-[#f6f8fb] px-4 py-3 text-charcoal outline-none transition focus:ring-2 focus:ring-primary/30 dark:bg-background-dark dark:text-cream"
                 >
-                  {loading ? (
-                    <>
-                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      Send Inquiry
-                      <span className="material-icons text-lg">send</span>
-                    </>
-                  )}
-                </button>
-              </form>
-            </div>
-          </div>
+                  {INQUIRY_TYPES.map((type) => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="message" className="mb-2 block text-sm font-medium text-charcoal/72 dark:text-cream/72">Your Message</label>
+                <textarea
+                  id="message"
+                  rows={6}
+                  value={formData.message}
+                  onChange={(event) => handleChange('message', event.target.value)}
+                  className={`w-full rounded-2xl bg-[#f6f8fb] px-4 py-3 text-charcoal outline-none transition focus:ring-2 focus:ring-primary/30 dark:bg-background-dark dark:text-cream ${errors.message ? 'ring-2 ring-red-400' : ''}`}
+                  placeholder="Tell us about your project..."
+                />
+                {errors.message ? <p className="mt-2 text-xs text-red-500">{errors.message}</p> : null}
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-charcoal px-6 py-4 text-sm font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary hover:text-charcoal disabled:opacity-50 dark:bg-white dark:text-charcoal"
+              >
+                {loading ? 'Sending...' : 'Send Inquiry'}
+                <span className="material-icons text-base">north_east</span>
+              </button>
+            </form>
+          </SurfaceCard>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
 

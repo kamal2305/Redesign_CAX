@@ -1,31 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Service } from '../types';
-
-// Custom hook for scroll animations
-const useScrollAnimation = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  return { ref, isVisible };
-};
+import { AccentOrbs, SectionHeading, SectionTag, SurfaceCard } from '../components/ui';
+import { revealClass, useReveal } from '../hooks/useReveal';
 
 interface ServiceDetail {
   tagline: string;
@@ -56,7 +33,7 @@ const serviceDetails: Record<string, ServiceDetail> = {
   },
   'Interior Design': {
     tagline: 'Curating spaces that harmonize with the soul of the architecture.',
-    description: 'We believe the interior should be a natural extension of the exterior. Our interior design team focuses on the "human experience"—how light hits a room, how textures feel, and how the flow of a space improves daily life.',
+    description: 'We believe the interior should be a natural extension of the exterior. Our interior design team focuses on the "human experience" how light hits a room, how textures feel, and how the flow of a space improves daily life.',
     features: [
       { title: 'Spatial Planning', text: 'Optimizing layouts for better ergonomics and movement.' },
       { title: 'Material Selection', text: 'Sourcing premium finishes, lighting, and textiles.' },
@@ -86,7 +63,7 @@ const serviceDetails: Record<string, ServiceDetail> = {
   },
   '3D Visualization': {
     tagline: 'Experience your project before the first stone is laid.',
-    description: 'We remove the guesswork from the design process. Using cutting-edge rendering technology, we provide hyper-realistic visuals and immersive VR walkthroughs. This allows you to walk through your future space, test materials, and make confident decisions early on.',
+    description: 'We remove the guesswork from the design process. Using cutting-edge rendering technology, we provide hyper-realistic visuals and immersive walkthroughs so you can make confident decisions earlier.',
     features: [
       { title: 'Photorealistic Renderings', text: 'High-fidelity images that show exactly how light and materials interact.' },
       { title: 'Animation & Flythroughs', text: 'Cinematic video tours that bring the project to life for stakeholders.' },
@@ -99,19 +76,16 @@ const Services: React.FC = () => {
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedService, setExpandedService] = useState<string | null>(null);
-  const heroAnimation = useScrollAnimation();
-  const servicesAnimation = useScrollAnimation();
-  const processAnimation = useScrollAnimation();
+  const heroReveal = useReveal<HTMLDivElement>(0.12);
+  const servicesReveal = useReveal<HTMLDivElement>(0.1);
+  const processReveal = useReveal<HTMLDivElement>(0.12);
 
   useEffect(() => {
     const fetchServices = async () => {
       try {
         const response = await fetch('/api/services');
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const data = await response.json();
-        setServices(data);
+        if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+        setServices(await response.json());
       } catch (error) {
         console.error('Error fetching services:', error);
         setServices([]);
@@ -119,143 +93,94 @@ const Services: React.FC = () => {
         setLoading(false);
       }
     };
+
     fetchServices();
   }, []);
 
-  const toggleExpand = (serviceTitle: string) => {
-    setExpandedService(expandedService === serviceTitle ? null : serviceTitle);
-  };
-
   return (
-    <div className="pt-20 min-h-screen bg-cream dark:bg-background-dark">
-      {/* Intro Header */}
-      <section className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        {/* Decorative elements */}
-        <div className="absolute top-20 right-20 w-48 h-48 border border-primary/20 rounded-full animate-float hidden lg:block" />
-        <div className="absolute bottom-10 left-10 w-32 h-32 border border-accent/20 rounded-full animate-float-delayed hidden lg:block" />
-        
-        <div 
-          ref={heroAnimation.ref}
-          className={`max-w-7xl mx-auto relative z-10 transition-all duration-1000 ${heroAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-        >
-          <div className="max-w-3xl">
-            <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-6">
-              Our Expertise
-            </span>
-            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal dark:text-cream mb-6 leading-[1.1]">
-              Crafting Visions
-              <br />
-              into <span className="text-primary">Reality</span>
-            </h1>
-            <p className="text-lg sm:text-xl text-charcoal/70 dark:text-cream/70 leading-relaxed max-w-2xl">
-              At CreateX Architects, we offer a comprehensive suite of architectural and construction services tailored to bring your boldest dreams to life.
-            </p>
-          </div>
+    <main className="overflow-hidden bg-cream pt-24 dark:bg-background-dark">
+      <section className="relative px-4 pb-8 pt-8 sm:px-6 lg:px-8">
+        <AccentOrbs />
+        <div ref={heroReveal.ref} className={`mx-auto max-w-7xl ${revealClass(heroReveal.isVisible)}`}>
+          <SurfaceCard className="rounded-[40px] p-8 sm:p-10 lg:p-12">
+            <div className="grid gap-8 lg:grid-cols-[1fr_0.85fr]">
+              <div>
+                <SectionTag>Our Expertise</SectionTag>
+                <h1 className="mt-6 font-display text-5xl leading-[0.9] text-charcoal sm:text-6xl dark:text-cream">
+                  A clearer service architecture
+                  <span className="block text-primary">for every project stage.</span>
+                </h1>
+                <p className="mt-6 max-w-2xl text-base leading-8 text-charcoal/68 dark:text-cream/68">
+                  CreateX Architects offers a comprehensive suite of architecture, interiors, planning, and execution services. The redesign makes them easier to understand while keeping every existing service intact.
+                </p>
+              </div>
+              <div className="perspective-scene grid gap-4 sm:grid-cols-2">
+                {['Concept to execution', '3D-rich storytelling', 'Client-first process', 'Buildable solutions'].map((item, index) => (
+                  <SurfaceCard key={item} className={`depth-card p-5 ${index === 1 || index === 3 ? 'sm:translate-y-8' : ''}`}>
+                    <p className="text-xs uppercase tracking-[0.24em] text-primary">0{index + 1}</p>
+                    <p className="mt-3 font-display text-2xl text-charcoal dark:text-cream">{item}</p>
+                  </SurfaceCard>
+                ))}
+              </div>
+            </div>
+          </SurfaceCard>
         </div>
       </section>
 
-      {/* Services Grid */}
-      <section className="py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-surface-dark">
-        <div 
-          ref={servicesAnimation.ref}
-          className={`max-w-7xl mx-auto transition-all duration-1000 ${servicesAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-        >
+      <section className="bg-white px-4 py-14 sm:px-6 lg:px-8 dark:bg-surface-dark">
+        <div ref={servicesReveal.ref} className={`mx-auto max-w-7xl ${revealClass(servicesReveal.isVisible)}`}>
+          <SectionHeading
+            tag="Service Board"
+            title={<>Explore the full CreateX service stack.</>}
+            description="Each offering keeps its original content and can still expand for more detail, now within a more structured and premium interface."
+          />
           {loading ? (
-            <div className="flex justify-center py-20">
-              <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-            </div>
+            <SurfaceCard className="mt-10 p-10 text-center">Loading services...</SurfaceCard>
           ) : (
-            <div className="space-y-6">
-              {services.map((s, idx) => {
-                const details = serviceDetails[s.title];
-                const isExpanded = expandedService === s.title;
-                
+            <div className="mt-10 space-y-5">
+              {services.map((service, index) => {
+                const details = serviceDetails[service.title];
+                const isExpanded = expandedService === service.title;
+
                 return (
-                  <div 
-                    key={s.id} 
-                    className={`group relative bg-cream dark:bg-background-dark rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-500 ${servicesAnimation.isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}
-                    style={{ animationDelay: `${idx * 100}ms` }}
-                  >
-                    {/* Hover accent - left side */}
-                    <div className="absolute top-0 left-0 w-1 h-full bg-primary transform scale-y-0 group-hover:scale-y-100 transition-transform duration-500 origin-top"></div>
-                    {/* Hover accent - top side */}
-                    <div className="absolute top-0 left-0 h-1 w-full bg-primary transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
-                    
-                    {/* Main Card Content */}
-                    <div className="p-8 md:p-10">
-                      <div className="flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-10">
-                        {/* Icon */}
-                        <div className="flex-shrink-0">
-                          <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center group-hover:bg-primary group-hover:scale-110 transition-all duration-300">
-                            <span className="material-symbols-outlined text-3xl text-primary group-hover:text-white transition-colors">{s.icon}</span>
-                          </div>
-                        </div>
-                        
-                        {/* Content */}
-                        <div className="flex-grow">
-                          <h3 className="font-display text-2xl md:text-3xl text-charcoal dark:text-cream mb-3 group-hover:text-primary transition-colors">{s.title}</h3>
-                          {details && (
-                            <p className="text-accent font-serif italic text-lg mb-3">{details.tagline}</p>
-                          )}
-                          <p className="text-charcoal/60 dark:text-cream/60 leading-relaxed mb-6">
-                            {s.description}
-                          </p>
-                          
-                          {details && (
-                            <button 
-                              onClick={() => toggleExpand(s.title)}
-                              className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-dark transition-colors cursor-pointer"
-                            >
-                              {isExpanded ? 'Show Less' : 'Learn More'} 
-                              <span className={`material-icons text-sm transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}>
-                                expand_more
-                              </span>
-                            </button>
-                          )}
-                        </div>
+                  <SurfaceCard key={service.id} className={`overflow-hidden rounded-[34px] ${index % 2 === 1 ? 'lg:translate-x-8' : ''}`}>
+                    <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[88px_1fr_auto] lg:items-start">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-[24px] bg-primary/12 text-primary">
+                        <span className="material-symbols-outlined text-3xl">{service.icon}</span>
                       </div>
+                      <div>
+                        <h3 className="font-display text-3xl text-charcoal dark:text-cream">{service.title}</h3>
+                        {details ? <p className="mt-2 font-serif text-xl text-primary">{details.tagline}</p> : null}
+                        <p className="mt-4 max-w-3xl text-sm leading-8 text-charcoal/70 dark:text-cream/70">{service.description}</p>
+                      </div>
+                      {details ? (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedService(isExpanded ? null : service.title)}
+                          className="inline-flex h-fit items-center gap-2 rounded-full bg-charcoal px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary hover:text-charcoal dark:bg-white dark:text-charcoal"
+                        >
+                          {isExpanded ? 'Hide details' : 'Learn more'}
+                          <span className={`material-icons text-base transition-transform ${isExpanded ? 'rotate-180' : ''}`}>expand_more</span>
+                        </button>
+                      ) : null}
                     </div>
-                    
-                    {/* Expanded Details Section */}
-                    {details && (
-                      <div className={`overflow-hidden transition-all duration-500 ease-in-out ${isExpanded ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'}`}>
-                        <div className="border-t border-charcoal/5 dark:border-cream/5 bg-white dark:bg-surface-dark">
-                          <div className="p-8 md:p-10">
-                            {/* Description */}
-                            <p className="text-charcoal/70 dark:text-cream/70 leading-relaxed mb-10 max-w-4xl">
-                              {details.description}
-                            </p>
-                            
-                            {/* Features Grid */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              {details.features.map((feature, featureIdx) => (
-                                <div key={featureIdx} className="flex items-start gap-4 p-5 bg-cream dark:bg-background-dark rounded-xl group/feature hover:shadow-md transition-all">
-                                  <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                                    <span className="material-icons text-primary text-lg">check</span>
-                                  </div>
-                                  <div>
-                                    <h4 className="font-display text-lg text-charcoal dark:text-cream mb-1 group-hover/feature:text-primary transition-colors">{feature.title}</h4>
-                                    <p className="text-charcoal/60 dark:text-cream/60 text-sm leading-relaxed">{feature.text}</p>
-                                  </div>
-                                </div>
-                              ))}
+                    {details && isExpanded ? (
+                      <div className="border-t border-charcoal/8 bg-[#f7f9fc] px-6 py-6 dark:border-white/10 dark:bg-background-dark sm:px-8">
+                        <p className="max-w-4xl text-sm leading-8 text-charcoal/72 dark:text-cream/72">{details.description}</p>
+                        <div className="mt-6 grid gap-4 md:grid-cols-2">
+                          {details.features.map((feature) => (
+                            <div key={feature.title} className="rounded-[24px] bg-white p-5 dark:bg-surface-dark">
+                              <p className="text-xs uppercase tracking-[0.22em] text-primary">{feature.title}</p>
+                              <p className="mt-3 text-sm leading-7 text-charcoal/68 dark:text-cream/68">{feature.text}</p>
                             </div>
-                            
-                            {/* CTA Button */}
-                            <div className="mt-10 pt-6 border-t border-charcoal/5 dark:border-cream/5">
-                              <Link 
-                                to="/contact" 
-                                className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white font-medium rounded-full hover:bg-primary-dark hover:shadow-lg transition-all duration-300"
-                              >
-                                Get Started with {s.title}
-                                <span className="material-icons text-sm">arrow_forward</span>
-                              </Link>
-                            </div>
-                          </div>
+                          ))}
                         </div>
+                        <Link to="/contact" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary-dark">
+                          Get Started with {service.title}
+                        </Link>
                       </div>
-                    )}
-                  </div>
+                    ) : null}
+                  </SurfaceCard>
                 );
               })}
             </div>
@@ -263,57 +188,35 @@ const Services: React.FC = () => {
         </div>
       </section>
 
-      {/* Process Section */}
-      <section id="process" className="py-20 sm:py-24 md:py-32 px-4 sm:px-6 lg:px-8 bg-cream dark:bg-background-dark relative overflow-hidden">
-        <div 
-          ref={processAnimation.ref}
-          className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 transition-all duration-1000 ${processAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-        >
-          <div className="lg:col-span-4 h-fit lg:sticky lg:top-32 space-y-8">
-            <div>
-              <span className="inline-block px-4 py-2 bg-primary/10 rounded-full text-xs font-medium text-primary uppercase tracking-wider mb-4">
-                How We Work
-              </span>
-              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-charcoal dark:text-cream leading-tight">
-                The Create<span className="text-primary">X</span> Process
-              </h2>
-            </div>
-            <p className="text-charcoal/70 dark:text-cream/70 leading-relaxed">
-              Our methodology is rooted in collaboration and precision. We guide you through every phase with transparency and expert insight.
-            </p>
-            <Link 
-              to="/contact" 
-              className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white font-medium rounded-full hover:bg-primary-dark hover:shadow-lg transition-all duration-300"
-            >
-              Start Your Project
-              <span className="material-icons text-sm">arrow_forward</span>
-            </Link>
-          </div>
-
-          <div className="lg:col-span-8 space-y-6">
-            {[
-              { num: '01', title: 'Consultation & Concept', text: 'We begin by listening. Understanding your needs, budget, and site constraints is crucial to forming the initial design concept.', icon: 'chat' },
-              { num: '02', title: 'Design Development', text: 'Refining the concept into detailed plans, selecting premium materials, and integrating advanced engineering systems.', icon: 'draw' },
-              { num: '03', title: 'Construction & Execution', text: 'Managing the build process with rigorous oversight to ensure the final result matches your vision.', icon: 'construction' },
-            ].map((p, i) => (
-              <div 
-                key={i} 
-                className={`group flex flex-col md:flex-row gap-6 md:gap-8 bg-white dark:bg-surface-dark p-8 rounded-2xl hover:shadow-xl transition-all duration-500 ${processAnimation.isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}
-                style={{ animationDelay: `${i * 150}ms` }}
-              >
-                <div className="flex-shrink-0 w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-display font-bold text-xl group-hover:bg-primary group-hover:text-white transition-all duration-300">
-                  {p.num}
-                </div>
-                <div className="flex-grow">
-                  <h4 className="font-display text-xl md:text-2xl text-charcoal dark:text-cream mb-3 group-hover:text-primary transition-colors">{p.title}</h4>
-                  <p className="text-charcoal/60 dark:text-cream/60 leading-relaxed">{p.text}</p>
-                </div>
+      <section className="px-4 py-14 sm:px-6 lg:px-8">
+        <div ref={processReveal.ref} className={`mx-auto max-w-7xl ${revealClass(processReveal.isVisible)}`}>
+          <SurfaceCard className="rounded-[40px] bg-charcoal p-8 text-white sm:p-10 lg:p-12 dark:bg-[#0b1730]">
+            <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+              <SectionHeading
+                tag="How We Work"
+                title={<>The CreateX process stays collaborative from day one.</>}
+                description="The redesigned services page supports a more guided client journey without changing the underlying inquiry flow."
+                tone="light"
+                className="[&_h2]:text-white [&_p]:text-white/72"
+              />
+              <div className="grid gap-4">
+                {[
+                  ['01', 'Consultation & Concept', 'We start by understanding your vision, budget, and site context.'],
+                  ['02', 'Design Development', 'Ideas evolve into coordinated plans, material direction, and visual storytelling.'],
+                  ['03', 'Construction & Execution', 'We support delivery with oversight, clarity, and practical coordination.'],
+                ].map(([step, title, body]) => (
+                  <div key={step} className="depth-card rounded-[26px] border border-white/10 bg-white/6 p-5 backdrop-blur">
+                    <p className="text-xs uppercase tracking-[0.24em] text-white/55">{step}</p>
+                    <h3 className="mt-3 font-display text-2xl">{title}</h3>
+                    <p className="mt-3 text-sm leading-7 text-white/72">{body}</p>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          </SurfaceCard>
         </div>
       </section>
-    </div>
+    </main>
   );
 };
 

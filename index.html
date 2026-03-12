@@ -12,12 +12,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-    <meta name="theme-color" content="#050a2e" />
+    <meta name="theme-color" content="#8c6808" />
 
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
     <link
-        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lato:wght@300;400;700&family=Newsreader:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Fraunces:opsz,wght,SOFT@9..144,300..700,50&family=Manrope:wght@400;500;600;700;800&display=swap"
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
@@ -37,22 +37,25 @@
                 },
                 extend: {
                     colors: {
-                        primary: "#D4AF37",
-                        "primary-dark": "#B8962E",
-                        accent: "#D4AF37",
-                        "accent-light": "#E8C547",
-                        cream: "#E8E4DC",
-                        sand: "#D8D2C9",
+                        primary: "#B88A10",
+                        "primary-dark": "#8C6808",
+                        accent: "#B88A10",
+                        "accent-light": "#D4A72C",
+                        cream: "#F6F1E8",
+                        sand: "#E6DDD0",
                         charcoal: "#030718",
                         "background-dark": "#020510",
-                        "surface-dark": "#060c1e",
-                        "background-light": "#E8E4DC",
-                        "surface-light": "#F5F3EF",
+                        "surface-dark": "#091126",
+                        "background-light": "#F6F1E8",
+                        "surface-light": "#FFFCF7",
+                        ink: "#101828",
+                        mist: "#DCE6F6",
+                        mint: "#D8F4E6",
                     },
                     fontFamily: {
-                        display: ["Cinzel", "serif"],
-                        serif: ["Newsreader", "serif"],
-                        body: ["Lato", "sans-serif"],
+                        display: ["Space Grotesk", "sans-serif"],
+                        serif: ["Fraunces", "serif"],
+                        body: ["Manrope", "sans-serif"],
                     },
                     letterSpacing: {
                         widest: '.25em',
@@ -67,9 +70,12 @@
                         'slide-up': 'slideUp 0.6s ease-out forwards',
                         'float': 'float 6s ease-in-out infinite',
                         'float-delayed': 'float 6s ease-in-out 2s infinite',
+                        'float-slow': 'floatSlow 10s ease-in-out infinite',
                         'draw-line': 'drawLine 1.5s ease-out forwards',
                         'text-reveal': 'textReveal 0.8s ease-out forwards',
                         'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
+                        'tilt-pan': 'tiltPan 10s ease-in-out infinite',
+                        'drift': 'drift 14s linear infinite',
                     },
                     keyframes: {
                         fadeIn: {
@@ -104,6 +110,10 @@
                             '0%, 100%': { transform: 'translateY(0px)' },
                             '50%': { transform: 'translateY(-20px)' },
                         },
+                        floatSlow: {
+                            '0%, 100%': { transform: 'translate3d(0, 0, 0) rotate(0deg)' },
+                            '50%': { transform: 'translate3d(0, -12px, 0) rotate(2deg)' },
+                        },
                         drawLine: {
                             '0%': { strokeDashoffset: '1000' },
                             '100%': { strokeDashoffset: '0' },
@@ -116,11 +126,113 @@
                             '0%, 100%': { transform: 'translateY(0)' },
                             '50%': { transform: 'translateY(-10px)' },
                         },
+                        tiltPan: {
+                            '0%, 100%': { transform: 'perspective(1600px) rotateX(0deg) rotateY(0deg)' },
+                            '25%': { transform: 'perspective(1600px) rotateX(1.5deg) rotateY(-3deg)' },
+                            '75%': { transform: 'perspective(1600px) rotateX(-1deg) rotateY(3deg)' },
+                        },
+                        drift: {
+                            '0%': { transform: 'translateX(0)' },
+                            '50%': { transform: 'translateX(18px)' },
+                            '100%': { transform: 'translateX(0)' },
+                        },
                     },
                 },
             },
         };
     </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(circle at top left, rgba(212, 175, 55, 0.1), transparent 28%),
+                linear-gradient(180deg, #fffdf7 0%, #f6f1e8 100%);
+            color: #030718;
+            font-family: "Manrope", sans-serif;
+        }
+
+        html.dark body {
+            background:
+                radial-gradient(circle at top left, rgba(212, 175, 55, 0.08), transparent 28%),
+                linear-gradient(180deg, #020510 0%, #091126 100%);
+            color: #f6f1e8;
+        }
+
+        .blob {
+            border-radius: 34% 66% 59% 41% / 43% 40% 60% 57%;
+        }
+
+        .perspective-scene {
+            perspective: 1600px;
+            transform-style: preserve-3d;
+        }
+
+        .depth-card {
+            transform-style: preserve-3d;
+            transition: transform 400ms ease, box-shadow 400ms ease;
+        }
+
+        .depth-card:hover {
+            transform: rotateX(8deg) rotateY(-8deg) translateY(-6px);
+            box-shadow: 0 28px 70px rgba(3, 7, 24, 0.16);
+        }
+
+        .depth-layer-1 {
+            transform: translateZ(24px);
+        }
+
+        .depth-layer-2 {
+            transform: translateZ(56px);
+        }
+
+        .depth-layer-3 {
+            transform: translateZ(84px);
+        }
+
+        .mesh-panel {
+            background-image:
+                linear-gradient(rgba(3, 7, 24, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(3, 7, 24, 0.06) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+
+        .noise-panel {
+            position: relative;
+            isolation: isolate;
+        }
+
+        .noise-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.06;
+            mix-blend-mode: multiply;
+            background-image:
+                radial-gradient(circle at 20% 20%, #000 0.7px, transparent 0.8px),
+                radial-gradient(circle at 80% 30%, #000 0.8px, transparent 1px),
+                radial-gradient(circle at 40% 70%, #000 0.8px, transparent 1px);
+            background-size: 18px 18px, 26px 26px, 22px 22px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
 
 </head>
 

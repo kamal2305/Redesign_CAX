@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Project } from '../types';
+import { SectionTag, SurfaceCard } from '../components/ui';
 
 const ProjectDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -15,20 +16,14 @@ const ProjectDetail: React.FC = () => {
     const fetchProject = async () => {
       try {
         const response = await fetch(`/api/projects/${id}`);
-        if (!response.ok) {
-          throw new Error('Project not found');
-        }
+        if (!response.ok) throw new Error('Project not found');
         const data = await response.json();
         setProject(data);
 
-        // Fetch related projects in the same category
         const allProjectsResponse = await fetch('/api/projects');
         if (allProjectsResponse.ok) {
           const allProjects = await allProjectsResponse.json();
-          const related = allProjects
-            .filter((p: Project) => p.category === data.category && p.id !== data.id)
-            .slice(0, 3);
-          setRelatedProjects(related);
+          setRelatedProjects(allProjects.filter((item: Project) => item.category === data.category && item.id !== data.id).slice(0, 3));
         }
       } catch (error) {
         console.error('Error fetching project:', error);
@@ -37,288 +32,185 @@ const ProjectDetail: React.FC = () => {
         setLoading(false);
       }
     };
+
     fetchProject();
   }, [id]);
 
-  const images = project?.images && project.images.length > 0 
-    ? project.images 
-    : project?.imageUrl 
-      ? [project.imageUrl] 
-      : [];
+  const images = project?.images?.length ? project.images : project?.imageUrl ? [project.imageUrl] : [];
 
   if (loading) {
     return (
-      <div className="pt-24 min-h-screen flex items-center justify-center">
-        <span className="material-icons animate-spin text-primary text-5xl">architecture</span>
+      <div className="flex min-h-screen items-center justify-center pt-24">
+        <span className="material-icons animate-spin text-5xl text-primary">architecture</span>
       </div>
     );
   }
 
   if (!project) {
     return (
-      <div className="pt-24 min-h-screen flex flex-col items-center justify-center gap-6">
-        <span className="material-icons text-6xl text-gray-300 dark:text-gray-700">error_outline</span>
-        <h1 className="text-2xl font-display text-gray-800 dark:text-white">Project Not Found</h1>
-        <Link to="/gallery" className="text-primary hover:underline">
-          ← Back to Gallery
+      <div className="flex min-h-screen flex-col items-center justify-center gap-6 pt-24 text-center">
+        <span className="material-icons text-6xl text-charcoal/20 dark:text-cream/20">error_outline</span>
+        <h1 className="font-display text-3xl text-charcoal dark:text-cream">Project Not Found</h1>
+        <Link to="/gallery" className="rounded-full bg-charcoal px-6 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-white dark:bg-white dark:text-charcoal">
+          Back to Gallery
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="pt-24 min-h-screen">
-      {/* Hero Section */}
-      <section className="relative h-[70vh] overflow-hidden">
-        <img 
-          src={images[activeImage] || project.imageUrl} 
-          alt={project.title}
-          className="w-full h-full object-cover cursor-pointer transition-transform duration-700"
-          onClick={() => setLightboxOpen(true)}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background-dark via-transparent to-transparent"></div>
-        
-        {/* Back Button */}
-        <button 
-          onClick={() => navigate(-1)}
-          className="absolute top-8 left-8 z-10 flex items-center gap-2 text-white/80 hover:text-white transition-colors group"
-        >
-          <span className="material-icons group-hover:-translate-x-1 transition-transform">arrow_back</span>
-          <span className="text-sm uppercase tracking-widest">Back</span>
-        </button>
-
-        {/* Project Title Overlay */}
-        <div className="absolute bottom-0 left-0 right-0 p-8 md:p-16">
-          <span className="text-primary text-xs font-bold uppercase tracking-widest mb-4 block">
-            {project.category}
-          </span>
-          <h1 className="font-display text-4xl md:text-6xl lg:text-7xl text-white mb-4">
-            {project.title}
-          </h1>
-          {project.location && (
-            <p className="text-white/70 flex items-center gap-2 text-lg">
-              <span className="material-icons text-primary">location_on</span>
-              {project.location}
-            </p>
-          )}
+    <main className="overflow-hidden bg-cream pt-24 dark:bg-background-dark">
+      <section className="px-4 pb-10 pt-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="relative overflow-hidden rounded-[40px]">
+            <img
+              src={images[activeImage] || project.imageUrl}
+              alt={project.title}
+              className="h-[70vh] w-full cursor-pointer object-cover"
+              onClick={() => setLightboxOpen(true)}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/15 to-transparent" />
+            <button
+              onClick={() => navigate(-1)}
+              className="absolute left-6 top-6 inline-flex items-center gap-2 rounded-full bg-white/12 px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white backdrop-blur transition hover:bg-white/20"
+            >
+              <span className="material-icons text-base">arrow_back</span>
+              Back
+            </button>
+            <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8 lg:p-10">
+              <SectionTag tone="light">{project.category}</SectionTag>
+              <h1 className="mt-5 font-display text-5xl leading-[0.92] sm:text-6xl">{project.title}</h1>
+              {project.location ? <p className="mt-4 text-sm uppercase tracking-[0.22em] text-white/65">{project.location}</p> : null}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Image Gallery Thumbnails */}
-      {images.length > 1 && (
-        <section className="bg-surface-light dark:bg-surface-dark py-6 px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto flex gap-4 overflow-x-auto pb-2">
-            {images.map((img, idx) => (
+      {images.length > 1 ? (
+        <section className="px-4 pb-8 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl gap-4 overflow-x-auto pb-2">
+            {images.map((image, index) => (
               <button
-                key={idx}
-                onClick={() => setActiveImage(idx)}
-                className={`flex-shrink-0 w-24 h-16 md:w-32 md:h-20 overflow-hidden rounded transition-all ${
-                  activeImage === idx 
-                    ? 'ring-2 ring-primary ring-offset-2 ring-offset-surface-light dark:ring-offset-surface-dark' 
-                    : 'opacity-60 hover:opacity-100'
+                key={image + index}
+                onClick={() => setActiveImage(index)}
+                className={`h-24 w-32 flex-shrink-0 overflow-hidden rounded-[20px] border-2 transition ${
+                  activeImage === index ? 'border-primary' : 'border-transparent opacity-60 hover:opacity-100'
                 }`}
               >
-                <img src={img} alt={`View ${idx + 1}`} className="w-full h-full object-cover" />
+                <img src={image} alt={`${project.title} view ${index + 1}`} className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
         </section>
-      )}
+      ) : null}
 
-      {/* Project Details */}
-      <section className="py-16 px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
-          {/* Main Content */}
-          <div className="lg:col-span-2">
-            <h2 className="font-display text-3xl text-gray-900 dark:text-white mb-6">
-              About This Project
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed mb-8">
-              {project.description}
-            </p>
-            
-            {/* Additional Description */}
-            <div className="prose prose-lg dark:prose-invert max-w-none">
-              <p className="text-gray-600 dark:text-gray-400">
-                This project exemplifies our commitment to innovative design and exceptional craftsmanship. 
-                Working closely with our client, we developed a comprehensive solution that addresses both 
-                aesthetic aspirations and functional requirements.
-              </p>
-              <p className="text-gray-600 dark:text-gray-400">
-                Every detail was carefully considered to create spaces that inspire and endure. From material 
-                selection to spatial planning, our team brought together expertise in architecture, engineering, 
-                and design to deliver a truly remarkable result.
-              </p>
+      <section className="bg-white px-4 py-14 sm:px-6 lg:px-8 dark:bg-surface-dark">
+        <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.08fr_0.92fr]">
+          <SurfaceCard className="rounded-[34px] p-8 sm:p-10">
+            <p className="text-xs uppercase tracking-[0.24em] text-primary">About This Project</p>
+            <h2 className="mt-4 font-display text-4xl text-charcoal dark:text-cream">Design intent and project overview.</h2>
+            <p className="mt-6 text-base leading-8 text-charcoal/72 dark:text-cream/72">{project.description}</p>
+            <div className="mt-8 space-y-5 text-sm leading-8 text-charcoal/68 dark:text-cream/68">
+              <p>This project exemplifies CreateX Architects' commitment to design solutions that are expressive, functional, and deeply considered.</p>
+              <p>The redesign presents the same project content through a stronger editorial layout, making imagery, specifications, and related work easier to explore.</p>
             </div>
-          </div>
+          </SurfaceCard>
 
-          {/* Project Specifications */}
-          <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-surface-dark rounded-2xl p-8 shadow-lg border border-gray-100 dark:border-white/5 sticky top-32">
-              <h3 className="font-display text-xl text-gray-900 dark:text-white mb-6 pb-4 border-b border-gray-100 dark:border-white/10">
-                Project Details
-              </h3>
-              
-              <div className="space-y-6">
-                <div>
-                  <span className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">Category</span>
-                  <p className="text-lg font-medium text-gray-900 dark:text-white mt-1">{project.category}</p>
+          <SurfaceCard className="rounded-[34px] p-8 sm:p-10">
+            <p className="text-xs uppercase tracking-[0.24em] text-primary">Project Details</p>
+            <div className="mt-6 space-y-5">
+              {[
+                ['Category', project.category],
+                ['Year', project.year?.toString()],
+                ['Location', project.location],
+                ['Client', project.client],
+                ['Area', project.area],
+                ['Budget', project.budget],
+              ].filter(([, value]) => value).map(([label, value]) => (
+                <div key={label} className="rounded-[20px] bg-[#f5f7fb] p-4 dark:bg-background-dark">
+                  <p className="text-xs uppercase tracking-[0.2em] text-charcoal/45 dark:text-cream/45">{label}</p>
+                  <p className="mt-2 text-base text-charcoal dark:text-cream">{value}</p>
                 </div>
-                
-                {project.year && (
-                  <div>
-                    <span className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">Year</span>
-                    <p className="text-lg font-medium text-gray-900 dark:text-white mt-1">{project.year}</p>
-                  </div>
-                )}
-                
-                {project.location && (
-                  <div>
-                    <span className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">Location</span>
-                    <p className="text-lg font-medium text-gray-900 dark:text-white mt-1">{project.location}</p>
-                  </div>
-                )}
-                
-                {project.client && (
-                  <div>
-                    <span className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">Client</span>
-                    <p className="text-lg font-medium text-gray-900 dark:text-white mt-1">{project.client}</p>
-                  </div>
-                )}
-                
-                {project.area && (
-                  <div>
-                    <span className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">Area</span>
-                    <p className="text-lg font-medium text-gray-900 dark:text-white mt-1">{project.area}</p>
-                  </div>
-                )}
-                
-                {project.budget && (
-                  <div>
-                    <span className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">Budget</span>
-                    <p className="text-lg font-medium text-primary mt-1">{project.budget}</p>
-                  </div>
-                )}
-              </div>
-
-              <Link
-                to="/contact"
-                className="mt-8 block w-full text-center py-4 bg-primary text-background-dark font-bold uppercase tracking-widest text-sm hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] transition-all"
-              >
-                Start Your Project
-              </Link>
+              ))}
             </div>
-          </div>
+            <Link
+              to="/contact"
+              className="mt-8 inline-flex rounded-full bg-charcoal px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary hover:text-charcoal dark:bg-white dark:text-charcoal"
+            >
+              Start Your Project
+            </Link>
+          </SurfaceCard>
         </div>
       </section>
 
-      {/* Related Projects */}
-      {relatedProjects.length > 0 && (
-        <section className="py-16 px-6 lg:px-8 bg-surface-light dark:bg-surface-dark">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex justify-between items-center mb-12">
+      {relatedProjects.length ? (
+        <section className="px-4 py-14 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-8 flex items-end justify-between gap-4">
               <div>
-                <span className="text-primary text-xs font-bold uppercase tracking-widest">Explore More</span>
-                <h2 className="font-display text-3xl text-gray-900 dark:text-white mt-2">
-                  Related Projects
-                </h2>
+                <p className="text-xs uppercase tracking-[0.24em] text-primary">Explore More</p>
+                <h2 className="mt-3 font-display text-4xl text-charcoal dark:text-cream">Related Projects</h2>
               </div>
-              <Link
-                to="/gallery"
-                className="hidden md:flex items-center gap-2 text-primary hover:gap-4 transition-all"
-              >
-                View All <span className="material-icons">arrow_forward</span>
+              <Link to="/gallery" className="hidden rounded-full bg-charcoal px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white md:inline-flex dark:bg-white dark:text-charcoal">
+                View All
               </Link>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {relatedProjects.map((p) => (
-                <Link
-                  key={p.id}
-                  to={`/project/${p.id}`}
-                  className="group relative overflow-hidden h-[350px] shadow-xl"
-                >
-                  <img 
-                    src={p.imageUrl} 
-                    alt={p.title} 
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-background-dark/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                    <span className="text-primary text-xs font-bold uppercase tracking-widest mb-2">
-                      {p.category}
-                    </span>
-                    <h3 className="font-display text-2xl text-white">{p.title}</h3>
-                  </div>
+            <div className="grid gap-6 md:grid-cols-3">
+              {relatedProjects.map((item) => (
+                <Link key={item.id} to={`/project/${item.id}`} className="group">
+                  <SurfaceCard className="depth-card overflow-hidden rounded-[30px]">
+                    <div className="relative h-[340px] overflow-hidden">
+                      <img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/10 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                        <p className="text-xs uppercase tracking-[0.22em] text-white/60">{item.category}</p>
+                        <h3 className="mt-2 font-display text-3xl">{item.title}</h3>
+                      </div>
+                    </div>
+                  </SurfaceCard>
                 </Link>
               ))}
             </div>
           </div>
         </section>
-      )}
+      ) : null}
 
-      {/* Lightbox Modal */}
-      {lightboxOpen && (
-        <div 
-          className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4"
-          onClick={() => setLightboxOpen(false)}
-        >
-          <button 
-            className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors"
-            onClick={() => setLightboxOpen(false)}
-          >
+      {lightboxOpen ? (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/92 p-4" onClick={() => setLightboxOpen(false)}>
+          <button className="absolute right-6 top-6 text-white/70 transition hover:text-white" onClick={() => setLightboxOpen(false)}>
             <span className="material-icons text-4xl">close</span>
           </button>
-          
-          {images.length > 1 && (
+          {images.length > 1 ? (
             <>
               <button
-                className="absolute left-4 md:left-8 text-white/70 hover:text-white transition-colors"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActiveImage(prev => prev === 0 ? images.length - 1 : prev - 1);
+                className="absolute left-4 text-white/70 transition hover:text-white md:left-8"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setActiveImage((previous) => (previous === 0 ? images.length - 1 : previous - 1));
                 }}
               >
                 <span className="material-icons text-4xl">chevron_left</span>
               </button>
               <button
-                className="absolute right-4 md:right-8 text-white/70 hover:text-white transition-colors"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActiveImage(prev => prev === images.length - 1 ? 0 : prev + 1);
+                className="absolute right-4 text-white/70 transition hover:text-white md:right-8"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setActiveImage((previous) => (previous === images.length - 1 ? 0 : previous + 1));
                 }}
               >
                 <span className="material-icons text-4xl">chevron_right</span>
               </button>
             </>
-          )}
-          
-          <img 
+          ) : null}
+          <img
             src={images[activeImage]}
             alt={project.title}
-            className="max-w-full max-h-[90vh] object-contain"
-            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90vh] max-w-full object-contain"
+            onClick={(event) => event.stopPropagation()}
           />
-          
-          {images.length > 1 && (
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2">
-              {images.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActiveImage(idx);
-                  }}
-                  className={`w-2 h-2 rounded-full transition-all ${
-                    activeImage === idx ? 'bg-primary w-8' : 'bg-white/50 hover:bg-white'
-                  }`}
-                />
-              ))}
-            </div>
-          )}
         </div>
-      )}
-    </div>
+      ) : null}
+    </main>
   );
 };
 

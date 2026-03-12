@@ -28,7 +28,7 @@ const ThemeToggle: React.FC = () => {
   return (
     <button
       onClick={() => setIsDark(!isDark)}
-      className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-white dark:bg-surface-dark text-charcoal dark:text-cream shadow-lg hover:shadow-xl hover:scale-110 transition-all border border-charcoal/10 dark:border-cream/10 flex items-center justify-center group active:scale-95"
+      className="fixed bottom-6 left-6 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-charcoal/10 bg-white/90 text-charcoal shadow-lg backdrop-blur-xl transition-all hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-surface-dark/90 dark:text-cream group active:scale-95"
       aria-label="Toggle theme"
     >
       <span className="material-icons dark:hidden text-xl group-hover:rotate-12 transition-transform">dark_mode</span>

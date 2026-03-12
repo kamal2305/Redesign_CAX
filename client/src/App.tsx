@@ -24,15 +24,17 @@ const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 
 // Loading component
 const PageLoader: React.FC = () => (
-  <div className="min-h-screen flex items-center justify-center bg-cream dark:bg-background-dark">
+  <div className="flex min-h-screen items-center justify-center bg-cream dark:bg-background-dark">
     <div className="text-center">
-      <div className="relative">
-        <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+      <div className="perspective-scene relative mx-auto w-fit animate-tilt-pan">
+        <div className="depth-card rounded-[30px] border border-charcoal/10 bg-white p-5 shadow-[0_24px_60px_rgba(3,7,24,0.12)] dark:border-white/10 dark:bg-surface-dark">
+          <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+        </div>
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="w-8 h-8 bg-primary/10 rounded-full animate-pulse"></div>
         </div>
       </div>
-      <p className="mt-6 text-charcoal/60 dark:text-cream/60 text-sm font-medium">Loading...</p>
+      <p className="mt-6 text-sm font-medium uppercase tracking-[0.24em] text-charcoal/60 dark:text-cream/60">Loading...</p>
     </div>
   </div>
 );

@@ -138,13 +138,13 @@ const DesignAssistant: React.FC = () => {
   return (
     <div className="fixed bottom-24 right-6 z-50">
       {isOpen ? (
-        <div className="w-80 md:w-96 bg-white dark:bg-surface-dark border border-gray-200 dark:border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-in max-h-[600px]">
+        <div className="noise-panel flex max-h-[620px] w-80 flex-col overflow-hidden rounded-[28px] border border-charcoal/10 bg-white shadow-[0_28px_70px_rgba(3,7,24,0.18)] animate-fade-in md:w-96 dark:border-white/10 dark:bg-surface-dark">
           {/* Header */}
-          <div className="bg-primary p-4 flex justify-between items-center">
+          <div className="flex items-center justify-between bg-[linear-gradient(135deg,#D4AF37_0%,#E8C547_100%)] p-4">
             <div className="flex items-center gap-3">
               <span className="material-icons text-background-dark">architecture</span>
               <div>
-                <h3 className="text-background-dark font-bold uppercase tracking-widest text-xs">AI Design Assistant</h3>
+                <h3 className="text-xs font-bold uppercase tracking-widest text-background-dark">AI Design Assistant</h3>
                 <span className="text-background-dark/70 text-[10px]">Powered by Gemini</span>
               </div>
             </div>
@@ -166,7 +166,7 @@ const DesignAssistant: React.FC = () => {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-[200px] max-h-[350px]">
+          <div className="flex-1 space-y-4 overflow-y-auto p-4 min-h-[220px] max-h-[360px]">
             {messages.map((m, i) => (
               <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[85%] ${m.role === 'user' ? '' : 'flex gap-2'}`}>
@@ -178,8 +178,8 @@ const DesignAssistant: React.FC = () => {
                   <div>
                     <div className={`p-3 rounded-xl text-sm ${
                       m.role === 'user' 
-                        ? 'bg-primary text-background-dark rounded-br-none' 
-                        : 'bg-gray-100 dark:bg-background-dark dark:text-gray-300 rounded-bl-none'
+                        ? 'rounded-br-none bg-charcoal text-white dark:bg-primary dark:text-background-dark' 
+                        : 'rounded-bl-none bg-[#f5f7fb] text-charcoal dark:bg-background-dark dark:text-gray-300'
                     }`}>
                       {m.text}
                     </div>
@@ -218,7 +218,7 @@ const DesignAssistant: React.FC = () => {
                   <button
                     key={idx}
                     onClick={() => handleQuickReply(reply)}
-                    className="text-[10px] bg-gray-100 dark:bg-background-dark text-gray-600 dark:text-gray-300 px-3 py-1.5 rounded-full hover:bg-primary hover:text-background-dark transition-colors"
+                    className="rounded-full bg-[#f3f6fb] px-3 py-1.5 text-[10px] text-gray-600 transition-colors hover:bg-primary hover:text-background-dark dark:bg-background-dark dark:text-gray-300"
                   >
                     {reply}
                   </button>
@@ -228,14 +228,14 @@ const DesignAssistant: React.FC = () => {
           )}
 
           {/* Input */}
-          <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="p-4 border-t border-gray-200 dark:border-white/10 flex gap-2">
+          <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="flex gap-2 border-t border-gray-200 p-4 dark:border-white/10">
             <input
               ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about design, services..."
-              className="flex-grow bg-gray-50 dark:bg-background-dark rounded-full px-4 py-2 border-none focus:ring-2 focus:ring-primary/50 text-sm dark:text-white"
+              className="flex-grow rounded-full border-none bg-gray-50 px-4 py-2 text-sm focus:ring-2 focus:ring-primary/50 dark:bg-background-dark dark:text-white"
               disabled={loading}
             />
             <button 
@@ -257,7 +257,7 @@ const DesignAssistant: React.FC = () => {
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className="relative p-4 rounded-full bg-primary text-background-dark shadow-xl hover:shadow-2xl transition-all border border-white/20 group active:scale-90 flex items-center gap-2"
+          className="group relative flex items-center gap-2 rounded-full border border-white/20 bg-charcoal px-4 py-4 text-cream shadow-xl transition-all hover:-translate-y-1 hover:shadow-2xl active:scale-90 dark:bg-primary dark:text-background-dark"
         >
           {showNotification && (
             <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center text-white text-[10px] font-bold animate-pulse">
